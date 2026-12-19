@@ -83,11 +83,18 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
             {p.lead_time && <><dt className="text-muted">Dodací lhůta</dt><dd className="font-bold">{p.lead_time}</dd></>}
             <dt className="text-muted">DPH</dt><dd className="font-bold">{p.vat_rate} %</dd>
           </dl>
-          {(p.sds_url || p.tds_url) && (
+          {p.tds_url && (
             <div className="flex gap-3 flex-wrap">
               {p.tds_url && <a href={p.tds_url} className="btn btn-outline" target="_blank" rel="noreferrer">Technický list (PDF)</a>}
-              {p.sds_url && <a href={p.sds_url} className="btn btn-outline" target="_blank" rel="noreferrer">Bezpečnostní list výrobce{p.sds_url.includes("nowocoat.com") ? " (dánsky)" : ""}</a>}
-            </div>
+              </div>
+          )}
+          {p.sds_url && (
+            <p className="text-sm text-muted -mt-1">
+              <a href={p.sds_url} className="underline font-bold text-ink" target="_blank" rel="noreferrer">
+                Bezpečnostní list výrobce{p.sds_url.includes("nowocoat.com") ? " (DA)" : ""}
+              </a>
+              {p.sds_url.includes("nowocoat.com") && " · český bezpečnostní list vyžádejte na +420 774 509 409."}
+            </p>
           )}
           <div className="bg-card rounded-2xl p-4 flex flex-col gap-3">
             {showPrices ? (
