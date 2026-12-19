@@ -1,69 +1,117 @@
-import Image from "next/image";
+import Link from "next/link";
+import ProductCard from "@/components/ProductCard";
+import QuickOrder from "@/components/QuickOrder";
+import { getCategories, getPrices, getProducts } from "@/lib/data";
+import { getViewer } from "@/lib/supabase/server";
+import { SURFACES } from "@/lib/catalog";
 
-export default function Home() {
+type SP = Promise<{ [key: string]: string | string[] | undefined }>;
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+
+export default async function CatalogPage({ searchParams }: { searchParams: SP }) {
+  const sp = await searchParams;
+  const kat = one(sp.kat);
+  const pouziti = one(sp.pouziti);
+  const q = one(sp.q);
+
+  const [categories, viewer] = await Promise.all([getCategories(), getViewer()]);
+  const current = categories.find((c) => c.slug === kat);
+  const surface = SURFACES.find((s) => s.id === pouziti)?.id;
+  const [products, prices] = await Promise.all([
+    getProducts({ categoryId: current?.id, surface, q }),
+    viewer.approved || viewer.isAdmin ? getPrices() : Promise.resolve(new Map<string, number | null>()),
+  ]);
+  const catName = new Map(categories.map((c) => [c.id, c.name]));
+  const href = (next: { kat?: string; pouziti?: string }) => {
+    const p = new URLSearchParams();
+    const k = next.kat ?? kat;
+    const u = next.pouziti ?? pouziti;
+    if (k) p.set("kat", k);
+    if (u) p.set("pouziti", u);
+    if (q) p.set("q", q);
+    const s = p.toString();
+    return s ? `/?${s}` : "/";
+  };
+  const showPrices = viewer.approved || viewer.isAdmin;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <>
+      <section className="mx-auto max-w-[1360px] px-6 pt-10 pb-2 flex flex-wrap gap-8 items-end justify-between">
+        <div className="flex-[1_1_520px]">
+          <h1 className="h-display text-5xl md:text-6xl">
+            Technika a chemie na <span className="underline-orange">střechy, fasády a dlažby</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-5 text-lg leading-relaxed text-muted max-w-[640px]">
+            Velkoobchod pro firmy, které čistí a chrání povrchy. Vysokotlaké čističe, čerpadla, nanášení chemie, impregnace,
+            barvy na střechy a příslušenství.
           </p>
+          {viewer.userId && !viewer.approved && !viewer.isAdmin && (
+            <p className="mt-4 bg-card rounded-2xl p-4 text-sm font-bold text-ink">
+              Váš firemní účet čeká na schválení. Ceny a objednávky se zpřístupní, jakmile ho ověříme.
+            </p>
+          )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="flex-[0_1_440px] w-full">
+          <QuickOrder />
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="mx-auto max-w-[1360px] px-6 py-4 grid gap-3 grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
+        {["Ceny podle vaší smlouvy, bez DPH", "Proforma faktura ke každé objednávce", "Bezpečnostní a technické listy ke stažení", "Poradíme s technologií: +420 774 509 409"].map((t) => (
+          <div key={t} className="bg-card rounded-2xl px-4 py-3.5 flex gap-2.5 items-center text-sm font-bold">
+            <span className="w-2.5 h-2.5 rounded-full bg-orange flex-none" />
+            {t}
+          </div>
+        ))}
+      </section>
+
+      <div className="mx-auto max-w-[1360px] px-6 pt-4 pb-12 flex flex-wrap gap-7 items-start">
+        <nav aria-label="Kategorie" className="flex-[1_1_250px] max-w-[300px] flex flex-col gap-6">
+          <div className="flex flex-col gap-1">
+            <div className="h-display text-xl mb-1.5">Kategorie</div>
+            {[{ slug: "", name: "Vše" }, ...categories].map((c) => {
+              const on = c.slug === (current?.slug ?? "");
+              return (
+                <Link key={c.slug || "all"} href={href({ kat: c.slug })}
+                  className={`flex items-center min-h-11 px-3.5 rounded-xl text-[15px] font-bold ${on ? "bg-ink text-white" : "text-ink hover:bg-white"}`}
+                  aria-current={on ? "page" : undefined}>
+                  {c.name}
+                </Link>
+              );
+            })}
+          </div>
+          <div className="flex flex-col gap-2">
+            <div className="h-display text-xl">Použití</div>
+            <div className="flex flex-wrap gap-2">
+              {[{ id: "", label: "Vše" }, ...SURFACES].map((s) => {
+                const on = s.id === (surface ?? "");
+                return (
+                  <Link key={s.id || "all"} href={href({ pouziti: s.id })}
+                    className={`h-10 px-3.5 rounded-full text-sm font-bold border inline-flex items-center ${on ? "bg-ink text-white border-ink" : "bg-white text-ink border-[#C9CACC]"}`}>
+                    {s.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </nav>
+
+        <div className="flex-[999_1_560px] min-w-0 flex flex-col gap-4">
+          <div className="flex justify-between items-baseline flex-wrap gap-2">
+            <h2 className="h-display text-[34px]">{q ? `Hledání: ${q}` : current?.name ?? "Celý katalog"}</h2>
+            <span className="text-sm text-muted">{products.length} produktů</span>
+          </div>
+          {products.length === 0 ? (
+            <p className="bg-card rounded-2xl p-6 text-muted">Zatím tu nic není. Zkuste jinou kategorii nebo nám zavolejte.</p>
+          ) : (
+            <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
+              {products.map((p) => (
+                <ProductCard key={p.id} p={p} categoryName={catName.get(p.category_id) ?? ""} price={prices.get(p.id)} showPrices={showPrices} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </>
   );
 }

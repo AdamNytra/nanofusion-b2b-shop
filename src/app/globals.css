@@ -1,26 +1,73 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  --color-ink: #1c1d1f;
+  --color-orange: #f7a51d;
+  --color-surface: #f6f5f2;
+  --color-card: #ffffff;
+  --color-muted: #4a4b4f;
+  --color-body: #2b2c2f;
+  --color-line: #e2e0db;
+  --color-ondark-muted: #c9cacc;
+  --font-sans: Manrope, system-ui, sans-serif;
+  --font-display: "Saira Condensed", "Arial Narrow", sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-surface);
+  color: var(--color-body);
+  font-family: var(--font-sans);
+}
+
+.h-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.98;
+  color: var(--color-ink);
+}
+
+.underline-orange {
+  text-decoration: underline;
+  text-decoration-color: var(--color-orange);
+  text-decoration-thickness: 0.14em;
+  text-underline-offset: 0.1em;
+  text-decoration-skip-ink: none;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border-radius: 12px;
+  background: var(--color-ink);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.btn:hover { background: #000; }
+.btn:disabled { opacity: 0.5; }
+.btn-outline {
+  background: transparent;
+  color: var(--color-ink);
+  border: 1px solid var(--color-ink);
+}
+.btn-outline:hover { background: #fff; }
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #c9cacc;
+  border-radius: 12px;
+  padding: 0 0.85rem;
+  background: #fff;
+}
+.label { font-size: 0.85rem; font-weight: 700; color: var(--color-ink); }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
 }

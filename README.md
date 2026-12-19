@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NANOfusion B2B obchod
 
-## Getting Started
+Velkoobchod pro firmy: vysokotlaké čističe, čerpadla, nanášení chemie, čisticí chemie, impregnace, barvy na střechy a příslušenství.
+Next.js 16 (App Router) + Supabase (databáze, přihlášení) + hosting Vercel.
 
-First, run the development server:
+## Jak obchod funguje
+
+1. Firma se zaregistruje (IČO). Správce ji v **/admin** schválí, přiřadí ceník a způsob platby.
+2. Schválená firma vidí své ceny (bez DPH) a pošle objednávku nebo poptávku.
+3. **Platba předem:** k objednávce se hned vystaví zálohová (proforma) faktura s QR platbou.
+   Pokud některá položka nemá cenu, správce ji doplní a proformu vystaví ručně.
+4. Po zaplacení správce přepne stav na *Zaplaceno*, objedná zboží u dodavatele (*Objednáno u dodavatele*) a odešle (*Odesláno* + číslo zásilky).
+5. **Ověření klienti na fakturu:** u firmy nastavte „Faktura se splatností“ (výchozí 14 dní). Proforma se nevystavuje.
+
+Stavy: Přijatá → Proforma vystavena → Zaplaceno → Objednáno u dodavatele → Odesláno (u faktury: → Vyfakturováno).
+
+## Spuštění
 
 ```bash
+cp .env.example .env.local   # doplňte URL a publishable key ze Supabase
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Databáze: spusťte `supabase/migrations/20261219000000_init.sql` v Supabase (SQL editor nebo `supabase db push`).
+Prvního správce nastavíte v SQL: `update profiles set role = 'admin' where id = (select id from auth.users where email = 'vas@email.cz');`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Údaje prodávajícího pro proformy (název, IČO, DIČ, účet, IBAN) vyplňte v tabulce `seller_settings`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Import produktů z ceníku
 
-## Learn More
+Vzor sloupců je v `scripts/produkty-vzor.csv`. Kategorie (`category_slug`): vysokotlake-cistice, cerpadla, nanaseni-chemie,
+cistici-chemie, impregnace, barvy-na-strechy, prislusenstvi. Použití (`surfaces`): strechy|fasady|dlazby.
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+SUPABASE_URL=... SUPABASE_SECRET_KEY=... node scripts/import-products.mjs cenik.csv
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Sloupce `supplier` a `supplier_code` jsou interní a zákazník je nevidí.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Bezpečnost
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Ceny (`base_price`) nejsou čitelné přímo; počítají se na serveru funkcí `price_for` jen pro schválené firmy.
+- Objednávku zakládá funkce `submit_order`, která si ceny dopočítá sama (klient je nemůže podvrhnout).
+- Stav objednávek mění jen správce (`set_order_status`, `issue_proforma`, `set_item_price`).

@@ -1,0 +1,40 @@
+import Link from "next/link";
+import { AddToCart } from "@/components/cart";
+import { formatPrice, surfaceLabel, type Product } from "@/lib/catalog";
+
+export default function ProductCard({ p, categoryName, price, showPrices }: {
+  p: Product; categoryName: string; price: number | null | undefined; showPrices: boolean;
+}) {
+  return (
+    <article className="bg-card rounded-[22px] p-3.5 flex flex-col gap-2.5">
+      <Link href={`/produkt/${encodeURIComponent(p.code)}`} className="block">
+        {p.image_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={p.image_url} alt={p.name} className="aspect-[4/3] w-full object-contain rounded-[14px] bg-surface" />
+        ) : (
+          <div className="aspect-[4/3] rounded-[14px] bg-[#ECEAE5] flex items-center justify-center text-muted text-sm font-bold">Foto produktu</div>
+        )}
+      </Link>
+      <div className="flex justify-between gap-2 text-xs font-extrabold text-muted tracking-wide">
+        <span>{p.code}</span>
+        <span>{categoryName}</span>
+      </div>
+      <h3 className="text-base leading-snug font-extrabold text-ink min-h-11">
+        <Link href={`/produkt/${encodeURIComponent(p.code)}`} className="hover:underline">{p.name}</Link>
+      </h3>
+      <div className="text-[13px] text-muted">{p.surfaces.map(surfaceLabel).join(" · ")}</div>
+      {p.lead_time && <div className="text-[13px] text-muted">Dodání: {p.lead_time}</div>}
+      <div className="flex justify-between items-baseline border-t border-[#ECEAE5] pt-2.5 mt-auto">
+        {showPrices ? (
+          <>
+            <span className="text-lg font-extrabold text-ink">{formatPrice(price) ?? "Cena na dotaz"}</span>
+            <span className="text-xs text-muted">bez DPH / {p.unit}</span>
+          </>
+        ) : (
+          <Link href="/prihlaseni" className="text-sm font-bold text-ink underline">Cenu uvidíte po přihlášení</Link>
+        )}
+      </div>
+      <AddToCart code={p.code} name={p.name} unit={p.unit} />
+    </article>
+  );
+}
