@@ -149,6 +149,14 @@ export default async function OrderDetail({ params }: { params: Promise<{ number
                   <td className="py-2 text-right">{i.unit_price == null ? "" : formatPrice(i.unit_price * i.qty)}</td>
                 </tr>
               ))}
+              <tr className="border-b border-line">
+                <td className="py-2 pr-2 font-bold">DOPRAVA</td>
+                <td className="py-2 pr-2">Doprava{Number(order.weight_kg) > 0 ? ` (${Number(order.weight_kg).toLocaleString("cs-CZ")} kg)` : ""}{Number(order.shipping_net) === 0 ? ", zdarma" : ""}</td>
+                <td className="py-2 pr-2 text-right">1</td>
+                <td className="py-2 pr-2 text-right">{formatPrice(order.shipping_net)}</td>
+                <td className="py-2 pr-2 text-right">{Number(order.shipping_vat) > 0 ? "21 %" : "0 %"}</td>
+                <td className="py-2 text-right">{formatPrice(order.shipping_net)}</td>
+              </tr>
             </tbody>
           </table>
         </div>

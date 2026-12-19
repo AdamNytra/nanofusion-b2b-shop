@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { AddToCart } from "@/components/cart";
 import Illustration from "@/components/Illustration";
+import { Swatch } from "@/components/VariantPicker";
 import { formatPrice, surfaceLabel, type Product } from "@/lib/catalog";
 
-export default function ProductCard({ p, categoryName, categorySlug, price, showPrices }: {
-  p: Product; categoryName: string; categorySlug: string; price: number | null | undefined; showPrices: boolean;
+export default function ProductCard({ p, title, variants, categoryName, categorySlug, price, showPrices }: {
+  p: Product; title?: string; variants?: Product[]; categoryName: string; categorySlug: string; price: number | null | undefined; showPrices: boolean;
 }) {
   return (
     <article className="bg-card rounded-[22px] p-3.5 flex flex-col gap-2.5">
@@ -21,8 +22,14 @@ export default function ProductCard({ p, categoryName, categorySlug, price, show
         <span>{categoryName}</span>
       </div>
       <h3 className="text-base leading-snug font-extrabold text-ink min-h-11">
-        <Link href={`/produkt/${encodeURIComponent(p.code)}`} className="hover:underline">{p.name}</Link>
+        <Link href={`/produkt/${encodeURIComponent(p.code)}`} className="hover:underline">{title ?? p.name}</Link>
       </h3>
+      {variants && (
+        <div className="flex items-center gap-1 flex-wrap text-[13px] text-muted">
+          {variants.slice(0, 10).map((v) => <Swatch key={v.id} color={v.variant_color} size={14} />)}
+          <span className="ml-1">{variants.length} odstínů</span>
+        </div>
+      )}
       <div className="text-[13px] text-muted">{p.surfaces.map(surfaceLabel).join(" · ")}</div>
       {p.lead_time && <div className="text-[13px] text-muted">Dodání: {p.lead_time}</div>}
       <div className="flex justify-between items-baseline border-t border-[#ECEAE5] pt-2.5 mt-auto">
@@ -35,7 +42,11 @@ export default function ProductCard({ p, categoryName, categorySlug, price, show
           <Link href="/prihlaseni" className="text-sm font-bold text-ink underline">Cenu uvidíte po přihlášení</Link>
         )}
       </div>
-      <AddToCart code={p.code} name={p.name} unit={p.unit} />
+      {variants ? (
+        <Link href={`/produkt/${encodeURIComponent(p.code)}`} className="btn">Vybrat odstín</Link>
+      ) : (
+        <AddToCart code={p.code} name={p.name} unit={p.unit} />
+      )}
     </article>
   );
 }

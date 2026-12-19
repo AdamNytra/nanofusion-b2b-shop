@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 export type OrderItem = { id: string; code: string; name: string; qty: number; unit: string; unit_price: number | null; vat_rate: number };
 export type Order = {
   id: string; number: string; kind: "order" | "quote"; status: string; note: string | null; shipping_address: string | null;
-  total_net: number; total_vat: number; total_gross: number; created_at: string;
+  total_net: number; total_vat: number; total_gross: number; shipping_net: number; shipping_vat: number; weight_kg: number; created_at: string;
   proforma_number: string | null; proforma_issued_at: string | null; proforma_due_date: string | null; variable_symbol: string | null;
   paid_at: string | null; supplier_ordered_at: string | null; shipped_at: string | null; tracking_number: string | null;
   payment_method: "proforma" | "invoice"; invoice_number: string | null; invoice_due_date: string | null;

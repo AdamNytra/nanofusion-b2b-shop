@@ -1,0 +1,47 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { AddToCart } from "@/components/cart";
+
+export type VariantOption = { code: string; name: string; label: string; color: string | null; unit: string; price: string | null };
+
+export function Swatch({ color, size = 18 }: { color: string | null; size?: number }) {
+  return (
+    <span aria-hidden="true" className="inline-block rounded-md border border-black/15 flex-none"
+      style={{ width: size, height: size, background: color ?? "transparent" }} />
+  );
+}
+
+/** Řádek tabulky pro skupinu odstínů: výběr odstínu, cena, množství a přidání do objednávky. */
+export function VariantRowControls({ options, showPrices }: { options: VariantOption[]; showPrices: boolean }) {
+  const [code, setCode] = useState(options[0].code);
+  const v = options.find((o) => o.code === code) ?? options[0];
+  return (
+    <>
+      <td className="py-2 px-2">
+        <div className="flex items-center gap-2">
+          <Swatch color={v.color} size={22} />
+          <label className="sr-only" htmlFor={`v-${options[0].code}`}>Odstín</label>
+          <select id={`v-${options[0].code}`} value={code} onChange={(e) => setCode(e.target.value)} className="input h-10 min-h-10 py-0 text-sm max-w-[200px]">
+            {options.map((o) => <option key={o.code} value={o.code}>{o.label}</option>)}
+          </select>
+        </div>
+        <div className="text-xs text-muted mt-1">Kód {v.code}</div>
+      </td>
+      <td className="py-2 px-2 text-right whitespace-nowrap">
+        {showPrices ? (
+          <>
+            <div className="font-extrabold text-ink tabular-nums">{v.price ?? "Na dotaz"}</div>
+            <div className="text-xs text-muted">/ {v.unit}</div>
+          </>
+        ) : (
+          <Link href="/prihlaseni" className="text-xs font-bold text-ink underline">Po přihlášení</Link>
+        )}
+      </td>
+      <td className="py-2 pl-2 pr-4">
+        <AddToCart key={v.code} code={v.code} name={v.name} unit={v.unit} withQty compact />
+      </td>
+    </>
+  );
+}

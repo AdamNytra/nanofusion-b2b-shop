@@ -47,7 +47,7 @@ export default function CartView({ loggedIn, approved }: { loggedIn: boolean; ap
           </li>
         ))}
       </ul>
-      <p className="text-sm text-muted">Ceny a součet bez DPH spočítáme podle vašeho ceníku při odeslání a najdete je na proforma faktuře.</p>
+      <p className="text-sm text-muted">Ceny a součet bez DPH spočítáme podle vašeho ceníku při odeslání a najdete je na proforma faktuře. Doprava se počítá podle hmotnosti (balík do 30 kg 170 Kč, paleta od 1 000 Kč), při objednávce nad 30 000 Kč bez DPH je zdarma.</p>
 
       <label className="flex flex-col gap-1.5"><span className="label">Doručovací adresa (pokud jiná než sídlo)</span>
         <textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={2} className="input py-2" /></label>

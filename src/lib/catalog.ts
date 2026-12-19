@@ -23,10 +23,32 @@ export type Product = {
   image_url: string | null;
   sds_url: string | null;
   tds_url: string | null;
+  group_code: string | null;
+  group_name: string | null;
+  variant_name: string | null;
+  variant_color: string | null;
+  weight_kg: number | null;
 };
 
+/** Položka katalogu: samostatný produkt, nebo skupina odstínů (varianty se stejným group_code). */
+export type CatalogItem = { key: string; name: string; first: Product; variants: Product[] };
+
+export function groupProducts(products: Product[]): CatalogItem[] {
+  const out: CatalogItem[] = [];
+  const byGroup = new Map<string, CatalogItem>();
+  for (const p of products) {
+    if (!p.group_code) { out.push({ key: p.id, name: p.name, first: p, variants: [p] }); continue; }
+    const hit = byGroup.get(p.group_code);
+    if (hit) { hit.variants.push(p); continue; }
+    const item = { key: p.group_code, name: p.group_name ?? p.name, first: p, variants: [p] };
+    byGroup.set(p.group_code, item);
+    out.push(item);
+  }
+  return out;
+}
+
 export const PRODUCT_COLUMNS =
-  "id, code, name, description, category_id, surfaces, unit, pack_size, vat_rate, lead_time, image_url, sds_url, tds_url, params";
+  "id, code, name, description, category_id, surfaces, unit, pack_size, vat_rate, lead_time, image_url, sds_url, tds_url, params, group_code, group_name, variant_name, variant_color, weight_kg";
 
 const czk = new Intl.NumberFormat("cs-CZ", { style: "currency", currency: "CZK", maximumFractionDigits: 2 });
 export const formatPrice = (v: number | null | undefined) => (v == null ? null : czk.format(Number(v)));

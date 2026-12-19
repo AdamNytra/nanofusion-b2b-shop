@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Illustration from "@/components/Illustration";
 import { AddToCart } from "@/components/cart";
+import { Swatch } from "@/components/VariantPicker";
 import { createClient, getViewer } from "@/lib/supabase/server";
 import { formatPrice, PRODUCT_COLUMNS, surfaceLabel, type Product } from "@/lib/catalog";
 
@@ -12,6 +13,12 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
     .eq("code", decodeURIComponent(code)).eq("active", true).maybeSingle();
   if (!data) notFound();
   const p = data as unknown as Product & { categories: { name: string; slug: string } | null };
+  let siblings: { code: string; variant_name: string | null; variant_color: string | null }[] = [];
+  if (p.group_code) {
+    const { data: sib } = await supabase.from("products").select("code, variant_name, variant_color")
+      .eq("group_code", p.group_code).eq("active", true).order("variant_name");
+    siblings = sib ?? [];
+  }
   const viewer = await getViewer();
   const showPrices = viewer.approved || viewer.isAdmin;
   let price: number | null = null;
@@ -35,7 +42,23 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
         )}
         <div className="flex flex-col gap-4">
           <div className="text-sm font-extrabold text-muted tracking-wide">{p.code}</div>
-          <h1 className="h-display text-5xl">{p.name}</h1>
+          <h1 className="h-display text-5xl">{p.group_name ?? p.name}</h1>
+          {siblings.length > 1 && (
+            <div className="flex flex-col gap-2">
+              <div className="label">Odstín: <span className="font-extrabold">{p.variant_name}</span> <span className="text-muted font-normal">(barvy jsou orientační)</span></div>
+              <div className="flex flex-wrap gap-2">
+                {siblings.map((s) => {
+                  const on = s.code === p.code;
+                  return (
+                    <Link key={s.code} href={`/produkt/${encodeURIComponent(s.code)}`} aria-current={on ? "true" : undefined}
+                      className={`inline-flex items-center gap-2 h-10 pl-1.5 pr-3 rounded-xl border text-sm font-bold ${on ? "border-ink bg-ink text-white" : "border-[#C9CACC] bg-white text-ink hover:border-ink"}`}>
+                      <Swatch color={s.variant_color} size={26} />{s.variant_name}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           <div className="text-muted">{p.surfaces.map(surfaceLabel).join(" · ")}</div>
           {p.description && <p className="leading-relaxed whitespace-pre-line">{p.description}</p>}
           {p.params?.length > 0 && (

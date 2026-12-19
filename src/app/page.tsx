@@ -5,7 +5,7 @@ import QuickOrder from "@/components/QuickOrder";
 import Pic from "@/components/Pic";
 import { getCategories, getPrices, getProducts, getSiteSettings } from "@/lib/data";
 import { getViewer } from "@/lib/supabase/server";
-import { SURFACES } from "@/lib/catalog";
+import { SURFACES, groupProducts } from "@/lib/catalog";
 
 type SP = Promise<{ [key: string]: string | string[] | undefined }>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -24,6 +24,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
     getProducts({ categoryId: current?.id, surface, q }),
     viewer.approved || viewer.isAdmin ? getPrices() : Promise.resolve(new Map<string, number | null>()),
   ]);
+  const items = groupProducts(products);
   const catName = new Map(categories.map((c) => [c.id, c.name]));
   const catSlug = new Map(categories.map((c) => [c.id, c.slug]));
   const filtered = Boolean(kat || pouziti || q);
@@ -160,7 +161,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
           <div className="flex justify-between items-baseline flex-wrap gap-2">
             <h2 className="h-display text-[34px]">{current?.name ?? "Celý katalog"}</h2>
             <div className="flex items-center gap-3">
-              <span className="text-sm text-muted">{products.length} produktů</span>
+              <span className="text-sm text-muted">{items.length} produktů</span>
               <div className="inline-flex rounded-full bg-white p-1" role="group" aria-label="Zobrazení">
                 {[{ on: !tiles, label: "Tabulka", t: false }, { on: tiles, label: "Dlaždice", t: true }].map((o) => (
                   <Link key={o.label} href={href({ tiles: o.t })} aria-current={o.on ? "true" : undefined}
@@ -171,14 +172,15 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
               </div>
             </div>
           </div>
-          {products.length === 0 ? (
+          {items.length === 0 ? (
             <p className="bg-card rounded-2xl p-6 text-muted">Zatím tu nic není. Zkuste jinou kategorii nebo nám zavolejte.</p>
           ) : !tiles ? (
-            <ProductTable products={products} catName={catName} catSlug={catSlug} prices={prices} showPrices={showPrices} />
+            <ProductTable items={items} catName={catName} catSlug={catSlug} prices={prices} showPrices={showPrices} />
           ) : (
             <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
-              {products.map((p) => (
-                <ProductCard key={p.id} p={p} categoryName={catName.get(p.category_id) ?? ""} categorySlug={catSlug.get(p.category_id) ?? ""} price={prices.get(p.id)} showPrices={showPrices} />
+              {items.map((it) => (
+                <ProductCard key={it.key} p={it.first} title={it.name} variants={it.variants.length > 1 ? it.variants : undefined}
+                  categoryName={catName.get(it.first.category_id) ?? ""} categorySlug={catSlug.get(it.first.category_id) ?? ""} price={prices.get(it.first.id)} showPrices={showPrices} />
               ))}
             </div>
           )}
