@@ -77,7 +77,8 @@ export default async function OrderDetail({ params }: { params: Promise<{ number
       <article className="bg-white rounded-[22px] p-8 print:p-0 print:rounded-none flex flex-col gap-6 text-[14px]">
         <header className="flex flex-wrap justify-between gap-4 border-b-4 border-orange pb-4">
           <div>
-            <div className="font-display font-extrabold text-3xl text-ink">NANO<span className="text-orange">fusion</span></div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo-wide.svg" alt="NANOfusion" className="h-14 w-auto" />
           </div>
           <div className="text-right">
             <div className="h-display text-3xl">{hasProforma ? "Zálohová (proforma) faktura" : order.kind === "quote" ? "Poptávka" : "Objednávka"}</div>

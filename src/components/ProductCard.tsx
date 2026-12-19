@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { AddToCart } from "@/components/cart";
+import Illustration from "@/components/Illustration";
 import { formatPrice, surfaceLabel, type Product } from "@/lib/catalog";
 
-export default function ProductCard({ p, categoryName, price, showPrices }: {
-  p: Product; categoryName: string; price: number | null | undefined; showPrices: boolean;
+export default function ProductCard({ p, categoryName, categorySlug, price, showPrices }: {
+  p: Product; categoryName: string; categorySlug: string; price: number | null | undefined; showPrices: boolean;
 }) {
   return (
     <article className="bg-card rounded-[22px] p-3.5 flex flex-col gap-2.5">
@@ -12,7 +13,7 @@ export default function ProductCard({ p, categoryName, price, showPrices }: {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.image_url} alt={p.name} className="aspect-[4/3] w-full object-contain rounded-[14px] bg-surface" />
         ) : (
-          <div className="aspect-[4/3] rounded-[14px] bg-[#ECEAE5] flex items-center justify-center text-muted text-sm font-bold">Foto produktu</div>
+          <Illustration kind={categorySlug} className="aspect-[4/3] w-full rounded-[14px]" label={`Ilustrační obrázek: ${categoryName}`} />
         )}
       </Link>
       <div className="flex justify-between gap-2 text-xs font-extrabold text-muted tracking-wide">

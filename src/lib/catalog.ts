@@ -6,7 +6,7 @@ export const SURFACES = [
 
 export const surfaceLabel = (id: string) => SURFACES.find((s) => s.id === id)?.label ?? id;
 
-export type Category = { id: string; slug: string; name: string; sort: number };
+export type Category = { id: string; slug: string; name: string; sort: number; image_url: string | null; description: string | null };
 
 export type Product = {
   id: string;

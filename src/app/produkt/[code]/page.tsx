@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Illustration from "@/components/Illustration";
 import { AddToCart } from "@/components/cart";
 import { createClient, getViewer } from "@/lib/supabase/server";
 import { formatPrice, PRODUCT_COLUMNS, surfaceLabel, type Product } from "@/lib/catalog";
@@ -30,7 +31,7 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.image_url} alt={p.name} className="w-full aspect-[4/3] object-contain bg-card rounded-[22px]" />
         ) : (
-          <div className="w-full aspect-[4/3] bg-[#ECEAE5] rounded-[22px] flex items-center justify-center text-muted font-bold">Foto produktu</div>
+          <Illustration kind={p.categories?.slug ?? ""} className="w-full aspect-[4/3] rounded-[22px]" label="Ilustrační obrázek" />
         )}
         <div className="flex flex-col gap-4">
           <div className="text-sm font-extrabold text-muted tracking-wide">{p.code}</div>

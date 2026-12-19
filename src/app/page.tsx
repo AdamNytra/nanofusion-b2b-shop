@@ -1,7 +1,8 @@
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
 import QuickOrder from "@/components/QuickOrder";
-import { getCategories, getPrices, getProducts } from "@/lib/data";
+import Pic from "@/components/Pic";
+import { getCategories, getPrices, getProducts, getSiteSettings } from "@/lib/data";
 import { getViewer } from "@/lib/supabase/server";
 import { SURFACES } from "@/lib/catalog";
 
@@ -14,7 +15,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
   const pouziti = one(sp.pouziti);
   const q = one(sp.q);
 
-  const [categories, viewer] = await Promise.all([getCategories(), getViewer()]);
+  const [categories, viewer, site] = await Promise.all([getCategories(), getViewer(), getSiteSettings()]);
   const current = categories.find((c) => c.slug === kat);
   const surface = SURFACES.find((s) => s.id === pouziti)?.id;
   const [products, prices] = await Promise.all([
@@ -22,6 +23,11 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
     viewer.approved || viewer.isAdmin ? getPrices() : Promise.resolve(new Map<string, number | null>()),
   ]);
   const catName = new Map(categories.map((c) => [c.id, c.name]));
+  const catSlug = new Map(categories.map((c) => [c.id, c.slug]));
+  const filtered = Boolean(kat || pouziti || q);
+  const surfaceImg: Record<string, string | null | undefined> = {
+    strechy: site?.surface_strechy_image_url, fasady: site?.surface_fasady_image_url, dlazby: site?.surface_dlazby_image_url,
+  };
   const href = (next: { kat?: string; pouziti?: string }) => {
     const p = new URLSearchParams();
     const k = next.kat ?? kat;
@@ -36,25 +42,76 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
 
   return (
     <>
-      <section className="mx-auto max-w-[1360px] px-6 pt-10 pb-2 flex flex-wrap gap-8 items-end justify-between">
+      {!filtered && (
+        <section className="bg-ink text-white">
+          <div className="mx-auto max-w-[1360px] px-6 py-10 grid gap-8 lg:grid-cols-[1.1fr_1fr] items-center">
+            <div>
+              <h1 className="h-display text-white text-5xl md:text-6xl">
+                Technika a chemie na <span className="underline-orange">střechy, fasády a dlažby</span>
+              </h1>
+              <p className="mt-5 text-lg leading-relaxed text-ondark-muted max-w-[600px]">
+                Velkoobchod pro firmy, které čistí a chrání povrchy. Vysokotlaké čističe, čerpadla, nanášení chemie, impregnace,
+                barvy na střechy a příslušenství. Vybíráme to, co sami používáme na zakázkách.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a href="#katalog" className="btn bg-orange! text-ink! hover:bg-white!">Prohlédnout katalog</a>
+                {!viewer.userId && <Link href="/registrace" className="btn border border-white/40 bg-transparent!">Registrace pro firmy</Link>}
+              </div>
+            </div>
+            <Pic src={site?.hero_image_url} kind="hero" alt="Čištění střechy" className="w-full aspect-[2/1] rounded-[22px]" />
+          </div>
+          <div className="h-1.5 bg-orange" />
+        </section>
+      )}
+
+      <section className="mx-auto max-w-[1360px] px-6 pt-8 pb-2 flex flex-wrap gap-6 items-start justify-between">
         <div className="flex-[1_1_520px]">
-          <h1 className="h-display text-5xl md:text-6xl">
-            Technika a chemie na <span className="underline-orange">střechy, fasády a dlažby</span>
-          </h1>
-          <p className="mt-5 text-lg leading-relaxed text-muted max-w-[640px]">
-            Velkoobchod pro firmy, které čistí a chrání povrchy. Vysokotlaké čističe, čerpadla, nanášení chemie, impregnace,
-            barvy na střechy a příslušenství.
-          </p>
+          {filtered ? (
+            <h1 className="h-display text-4xl md:text-5xl">{q ? `Hledání: ${q}` : current?.name ?? SURFACES.find((x) => x.id === surface)?.label ?? "Katalog"}</h1>
+          ) : (
+            <>
+              <h2 className="h-display text-3xl mb-4">Podle povrchu</h2>
+              <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
+                {SURFACES.map((s) => (
+                  <Link key={s.id} href={`/?pouziti=${s.id}#katalog`} className="group bg-card rounded-[22px] overflow-hidden block">
+                    <Pic src={surfaceImg[s.id]} kind={s.id} alt={s.label} className="w-full aspect-[2/1] group-hover:opacity-90" />
+                    <div className="p-4 flex justify-between items-center">
+                      <span className="h-display text-2xl">{s.label}</span>
+                      <span aria-hidden="true" className="w-9 h-9 rounded-full bg-ink text-white inline-flex items-center justify-center">→</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
           {viewer.userId && !viewer.approved && !viewer.isAdmin && (
             <p className="mt-4 bg-card rounded-2xl p-4 text-sm font-bold text-ink">
               Váš firemní účet čeká na schválení. Ceny a objednávky se zpřístupní, jakmile ho ověříme.
             </p>
           )}
         </div>
-        <div className="flex-[0_1_440px] w-full">
+        <div className="flex-[0_1_420px] w-full">
           <QuickOrder />
         </div>
       </section>
+
+      {!filtered && (
+        <section className="mx-auto max-w-[1360px] px-6 pt-6">
+          <h2 className="h-display text-3xl mb-4">Sortiment</h2>
+          <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
+            {categories.map((c) => (
+              <Link key={c.id} href={`/?kat=${c.slug}#katalog`} className="group bg-card rounded-[22px] overflow-hidden block">
+                <Pic src={c.image_url} kind={c.slug} alt={c.name} className="w-full aspect-[2/1] group-hover:opacity-90" />
+                <div className="px-4 py-3 font-extrabold text-ink text-[15px]">{c.name}</div>
+              </Link>
+            ))}
+            <Link href="/objednavka" className="bg-ink text-white rounded-[22px] p-5 flex flex-col justify-between min-h-[140px]">
+              <span className="h-display text-white text-2xl">Znáte kódy?</span>
+              <span className="text-sm text-ondark-muted">Objednejte rychle podle kódu produktu →</span>
+            </Link>
+          </div>
+        </section>
+      )}
 
       <section className="mx-auto max-w-[1360px] px-6 py-4 grid gap-3 grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
         {["Ceny podle vaší smlouvy, bez DPH", "Proforma faktura ke každé objednávce", "Bezpečnostní a technické listy ke stažení", "Poradíme s technologií: +420 774 509 409"].map((t) => (
@@ -65,7 +122,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
         ))}
       </section>
 
-      <div className="mx-auto max-w-[1360px] px-6 pt-4 pb-12 flex flex-wrap gap-7 items-start">
+      <div id="katalog" className="mx-auto max-w-[1360px] px-6 pt-8 pb-12 flex flex-wrap gap-7 items-start scroll-mt-4">
         <nav aria-label="Kategorie" className="flex-[1_1_250px] max-w-[300px] flex flex-col gap-6">
           <div className="flex flex-col gap-1">
             <div className="h-display text-xl mb-1.5">Kategorie</div>
@@ -98,7 +155,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
 
         <div className="flex-[999_1_560px] min-w-0 flex flex-col gap-4">
           <div className="flex justify-between items-baseline flex-wrap gap-2">
-            <h2 className="h-display text-[34px]">{q ? `Hledání: ${q}` : current?.name ?? "Celý katalog"}</h2>
+            <h2 className="h-display text-[34px]">{current?.name ?? "Celý katalog"}</h2>
             <span className="text-sm text-muted">{products.length} produktů</span>
           </div>
           {products.length === 0 ? (
@@ -106,7 +163,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
           ) : (
             <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
               {products.map((p) => (
-                <ProductCard key={p.id} p={p} categoryName={catName.get(p.category_id) ?? ""} price={prices.get(p.id)} showPrices={showPrices} />
+                <ProductCard key={p.id} p={p} categoryName={catName.get(p.category_id) ?? ""} categorySlug={catSlug.get(p.category_id) ?? ""} price={prices.get(p.id)} showPrices={showPrices} />
               ))}
             </div>
           )}

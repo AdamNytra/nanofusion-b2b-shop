@@ -8,9 +8,10 @@ export default async function Header() {
   return (
     <header className="no-print bg-ink text-white">
       <div className="mx-auto max-w-[1360px] px-6 py-4 flex flex-wrap items-center gap-5">
-        <Link href="/" className="font-display font-extrabold text-[34px] leading-none text-white">
-          NANO<span className="text-orange">fusion</span>
-          <span className="font-sans font-bold text-xs text-ondark-muted ml-2 tracking-widest">B2B</span>
+        <Link href="/" className="flex items-center gap-3 shrink-0" aria-label="NANOfusion B2B – úvod">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-wide-negative.svg" alt="NANOfusion – čištění, impregnace, nátěry" className="h-12 w-auto" />
+          <span className="font-sans font-extrabold text-[11px] text-ink bg-orange rounded-full px-2 py-0.5 tracking-widest">B2B</span>
         </Link>
         <form action="/" className="flex-1 min-w-[260px]">
           <label className="flex items-center gap-2 bg-body rounded-full px-4 h-11">

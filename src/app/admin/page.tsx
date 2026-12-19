@@ -4,6 +4,7 @@ import { createClient, getViewer } from "@/lib/supabase/server";
 import { formatPrice, ORDER_STATUS } from "@/lib/catalog";
 import { fmtDate } from "@/lib/orders";
 import { updateCompany } from "./actions";
+import AdminNav from "@/components/AdminNav";
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ stav?: string }> }) {
   const viewer = await getViewer();
@@ -21,7 +22,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto max-w-[1360px] px-6 py-10 flex flex-col gap-10">
-      <h1 className="h-display text-5xl">Správa obchodu</h1>
+      <div className="flex flex-col gap-4">
+        <h1 className="h-display text-5xl">Správa obchodu</h1>
+        <AdminNav current="/admin" />
+      </div>
 
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-2 items-center">
