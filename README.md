@@ -22,7 +22,7 @@ npm install
 npm run dev
 ```
 
-Databáze: spusťte `supabase/migrations/20261219000000_init.sql` v Supabase (SQL editor nebo `supabase db push`).
+Databáze: spusťte `supabase/migrations/20261219185548_init.sql` v Supabase (SQL editor nebo `supabase db push`).
 Prvního správce nastavíte v SQL: `update profiles set role = 'admin' where id = (select id from auth.users where email = 'vas@email.cz');`
 
 Údaje prodávajícího pro proformy (název, IČO, DIČ, účet, IBAN) vyplňte v tabulce `seller_settings`.

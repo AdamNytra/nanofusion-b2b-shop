@@ -76,6 +76,7 @@ create table public.price_list_items (
   price numeric(12,2) not null check (price >= 0),
   primary key (price_list_id, product_id, min_qty)
 );
+create index price_list_items_product_idx on public.price_list_items(product_id);
 
 create sequence public.order_number_seq start 1;
 create sequence public.proforma_number_seq start 1;
@@ -126,6 +127,7 @@ create table public.orders (
   created_at timestamptz not null default now()
 );
 create index orders_company_idx on public.orders(company_id, created_at desc);
+create index orders_user_idx on public.orders(user_id);
 
 create table public.order_items (
   id uuid primary key default gen_random_uuid(),
@@ -139,6 +141,9 @@ create table public.order_items (
   vat_rate numeric(4,2) not null default 21
 );
 create index order_items_order_idx on public.order_items(order_id);
+create index order_items_product_idx on public.order_items(product_id);
+create index companies_price_list_idx on public.companies(price_list_id);
+create index profiles_company_idx on public.profiles(company_id);
 
 -- ---------- Pomocné funkce ----------
 
@@ -329,34 +334,36 @@ alter table public.products enable row level security;
 alter table public.price_list_items enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
+alter table public.seller_settings enable row level security;
 
 -- Katalog vidí každý, ale sloupec base_price ne (ceny jdou přes price_for / catalog_prices)
 create policy "categories public" on public.categories for select using (true);
-create policy "products public" on public.products for select using (active or public.is_admin());
+create policy "products public" on public.products for select using (active or (select public.is_admin()));
 revoke select on public.products from anon, authenticated;
 grant select (id, code, name, description, category_id, surfaces, unit, pack_size, vat_rate, lead_time,
               image_url, sds_url, tds_url, active, created_at, updated_at)
   on public.products to anon, authenticated;
 
-create policy "profiles own" on public.profiles for select using (id = auth.uid() or public.is_admin());
+create policy "profiles own" on public.profiles for select using (id = (select auth.uid()) or (select public.is_admin()));
 create policy "companies own" on public.companies for select
-  using (id = (select company_id from public.profiles where id = auth.uid()) or public.is_admin());
-
+  using (id = (select company_id from public.profiles where id = (select auth.uid())) or (select public.is_admin()));
 create policy "orders own company" on public.orders for select
-  using (company_id = public.my_company_id() or public.is_admin());
+  using (company_id = (select public.my_company_id()) or (select public.is_admin()));
 create policy "order items own company" on public.order_items for select
   using (exists (select 1 from public.orders o where o.id = order_id
-                 and (o.company_id = public.my_company_id() or public.is_admin())));
+                 and (o.company_id = (select public.my_company_id()) or (select public.is_admin()))));
+create policy "seller visible to users" on public.seller_settings for select to authenticated using (true);
 
 -- Admin spravuje vše
-create policy "admin all price_lists" on public.price_lists for all using (public.is_admin()) with check (public.is_admin());
-create policy "admin all companies" on public.companies for all using (public.is_admin()) with check (public.is_admin());
-create policy "admin all profiles" on public.profiles for all using (public.is_admin()) with check (public.is_admin());
-create policy "admin all categories" on public.categories for all using (public.is_admin()) with check (public.is_admin());
-create policy "admin all products" on public.products for all using (public.is_admin()) with check (public.is_admin());
-create policy "admin all price_list_items" on public.price_list_items for all using (public.is_admin()) with check (public.is_admin());
-create policy "admin all orders" on public.orders for all using (public.is_admin()) with check (public.is_admin());
-create policy "admin all order_items" on public.order_items for all using (public.is_admin()) with check (public.is_admin());
+create policy "admin write price_lists" on public.price_lists for all using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "admin write companies" on public.companies for all using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "admin write profiles" on public.profiles for all using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "admin write categories" on public.categories for all using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "admin write products" on public.products for all using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "admin write price_list_items" on public.price_list_items for all using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "admin write orders" on public.orders for all using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "admin write order_items" on public.order_items for all using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "admin write seller" on public.seller_settings for all using ((select public.is_admin())) with check ((select public.is_admin()));
 
 revoke execute on function public.submit_order(jsonb, text, text, text) from public, anon;
 grant execute on function public.submit_order(jsonb, text, text, text) to authenticated;
@@ -367,10 +374,6 @@ grant execute on function public.set_order_status(uuid, text, text) to authentic
 revoke execute on function public.set_item_price(uuid, numeric) from public, anon;
 grant execute on function public.set_item_price(uuid, numeric) to authenticated;
 revoke execute on function public.recalc_order(uuid) from public, anon, authenticated;
-
-alter table public.seller_settings enable row level security;
-create policy "seller visible to users" on public.seller_settings for select to authenticated using (true);
-create policy "admin seller" on public.seller_settings for all using (public.is_admin()) with check (public.is_admin());
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
 
 -- ---------- Výchozí data ----------
