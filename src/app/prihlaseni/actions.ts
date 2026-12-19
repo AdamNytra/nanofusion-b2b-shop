@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,10 +22,13 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   if (!/^\d{8}$/.test(ico)) return { error: "IČO musí mít 8 číslic." };
   if (get("password").length < 8) return { error: "Heslo musí mít aspoň 8 znaků." };
   const supabase = await createClient();
+  const h = await headers();
+  const origin = h.get("origin") ?? `https://${h.get("host")}`;
   const { error } = await supabase.auth.signUp({
     email: get("email"),
     password: get("password"),
     options: {
+      emailRedirectTo: `${origin}/auth/callback`,
       data: {
         company_name: get("company_name"),
         ico,
