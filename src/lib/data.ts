@@ -3,14 +3,14 @@ import { PRODUCT_COLUMNS, type Category, type Product } from "@/lib/catalog";
 
 export async function getCategories(): Promise<Category[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("categories").select("id, slug, name, sort, image_url, description").order("sort");
+  const { data } = await supabase.from("categories").select("id, slug, name, sort, image_url, description, parent_id").order("sort");
   return data ?? [];
 }
 
-export async function getProducts(opts: { categoryId?: string; surface?: string; q?: string } = {}): Promise<Product[]> {
+export async function getProducts(opts: { categoryIds?: string[]; surface?: string; q?: string } = {}): Promise<Product[]> {
   const supabase = await createClient();
   let query = supabase.from("products").select(PRODUCT_COLUMNS).eq("active", true).order("name");
-  if (opts.categoryId) query = query.eq("category_id", opts.categoryId);
+  if (opts.categoryIds?.length) query = query.in("category_id", opts.categoryIds);
   if (opts.surface) query = query.contains("surfaces", [opts.surface]);
   if (opts.q) {
     const q = opts.q.replace(/[%,()]/g, " ").trim();

@@ -9,10 +9,10 @@ import { formatPrice, PRODUCT_COLUMNS, surfaceLabel, type Product } from "@/lib/
 export default async function ProductPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const supabase = await createClient();
-  const { data } = await supabase.from("products").select(`${PRODUCT_COLUMNS}, categories(name, slug)`)
+  const { data } = await supabase.from("products").select(`${PRODUCT_COLUMNS}, categories(name, slug, parent:parent_id(name, slug))`)
     .eq("code", decodeURIComponent(code)).eq("active", true).maybeSingle();
   if (!data) notFound();
-  const p = data as unknown as Product & { categories: { name: string; slug: string } | null };
+  const p = data as unknown as Product & { categories: { name: string; slug: string; parent: { name: string; slug: string } | null } | null };
   let siblings: { code: string; variant_name: string | null; variant_color: string | null }[] = [];
   if (p.group_code) {
     const { data: sib } = await supabase.from("products").select("code, variant_name, variant_color")
@@ -31,6 +31,7 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
     <div className="mx-auto max-w-[1200px] px-6 py-10">
       <nav className="text-sm text-muted mb-6">
         <Link href="/" className="underline">Katalog</Link>
+        {p.categories?.parent && <> / <Link href={`/?kat=${p.categories.parent.slug}`} className="underline">{p.categories.parent.name}</Link></>}
         {p.categories && <> / <Link href={`/?kat=${p.categories.slug}`} className="underline">{p.categories.name}</Link></>}
       </nav>
       <div className="grid gap-8 md:grid-cols-2">
@@ -38,7 +39,7 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.image_url} alt={p.name} className="w-full aspect-[4/3] object-contain bg-card rounded-[22px]" />
         ) : (
-          <Illustration kind={p.categories?.slug ?? ""} className="w-full aspect-[4/3] rounded-[22px]" label="Ilustrační obrázek" />
+          <Illustration kind={p.categories?.parent?.slug ?? p.categories?.slug ?? ""} className="w-full aspect-[4/3] rounded-[22px]" label="Ilustrační obrázek" />
         )}
         <div className="flex flex-col gap-4">
           <div className="text-sm font-extrabold text-muted tracking-wide">{p.code}</div>
@@ -84,8 +85,8 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
           </dl>
           {(p.sds_url || p.tds_url) && (
             <div className="flex gap-3 flex-wrap">
-              {p.sds_url && <a href={p.sds_url} className="btn btn-outline" target="_blank" rel="noreferrer">Bezpečnostní list</a>}
-              {p.tds_url && <a href={p.tds_url} className="btn btn-outline" target="_blank" rel="noreferrer">Technický list</a>}
+              {p.tds_url && <a href={p.tds_url} className="btn btn-outline" target="_blank" rel="noreferrer">Technický list (PDF)</a>}
+              {p.sds_url && <a href={p.sds_url} className="btn btn-outline" target="_blank" rel="noreferrer">Bezpečnostní list výrobce{p.sds_url.includes("nowocoat.com") ? " (dánsky)" : ""}</a>}
             </div>
           )}
           <div className="bg-card rounded-2xl p-4 flex flex-col gap-3">

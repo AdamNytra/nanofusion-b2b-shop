@@ -19,9 +19,12 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
 
   const [categories, viewer, site] = await Promise.all([getCategories(), getViewer(), getSiteSettings()]);
   const current = categories.find((c) => c.slug === kat);
+  const topLevel = categories.filter((c) => !c.parent_id);
+  const childrenOf = (id: string) => categories.filter((c) => c.parent_id === id);
+  const parent = current?.parent_id ? categories.find((c) => c.id === current.parent_id) : undefined;
   const surface = SURFACES.find((s) => s.id === pouziti)?.id;
   const [products, prices] = await Promise.all([
-    getProducts({ categoryId: current?.id, surface, q }),
+    getProducts({ categoryIds: current ? [current.id, ...childrenOf(current.id).map((c) => c.id)] : undefined, surface, q }),
     viewer.approved || viewer.isAdmin ? getPrices() : Promise.resolve(new Map<string, number | null>()),
   ]);
   const items = groupProducts(products);
@@ -71,7 +74,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
       <section className="mx-auto max-w-[1360px] px-6 pt-8 pb-2 flex flex-wrap gap-6 items-start justify-between">
         <div className="flex-[1_1_520px]">
           {filtered ? (
-            <h1 className="h-display text-4xl md:text-5xl">{q ? `Hledání: ${q}` : current?.name ?? SURFACES.find((x) => x.id === surface)?.label ?? "Katalog"}</h1>
+            <h1 className="h-display text-4xl md:text-5xl">{q ? `Hledání: ${q}` : (current && parent ? `${parent.name}: ${current.name}` : current?.name) ?? SURFACES.find((x) => x.id === surface)?.label ?? "Katalog"}</h1>
           ) : (
             <>
               <h2 className="h-display text-3xl mb-4">Podle povrchu</h2>
@@ -103,7 +106,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
         <section className="mx-auto max-w-[1360px] px-6 pt-6">
           <h2 className="h-display text-3xl mb-4">Sortiment</h2>
           <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
-            {categories.map((c) => (
+            {topLevel.map((c) => (
               <Link key={c.id} href={`/?kat=${c.slug}#katalog`} className="group bg-card rounded-[22px] overflow-hidden block">
                 <Pic src={c.image_url} kind={c.slug} alt={c.name} className="w-full aspect-[2/1] group-hover:opacity-90" />
                 <div className="px-4 py-3 font-extrabold text-ink text-[15px]">{c.name}</div>
@@ -130,14 +133,28 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
         <nav aria-label="Kategorie" className="flex-[1_1_250px] max-w-[300px] flex flex-col gap-6">
           <div className="flex flex-col gap-1">
             <div className="h-display text-xl mb-1.5">Kategorie</div>
-            {[{ slug: "", name: "Vše" }, ...categories].map((c) => {
+            {[{ id: "", slug: "", name: "Vše" }, ...topLevel].map((c) => {
               const on = c.slug === (current?.slug ?? "");
+              const subs = c.id ? childrenOf(c.id) : [];
               return (
-                <Link key={c.slug || "all"} href={href({ kat: c.slug })}
-                  className={`flex items-center min-h-11 px-3.5 rounded-xl text-[15px] font-bold ${on ? "bg-ink text-white" : "text-ink hover:bg-white"}`}
-                  aria-current={on ? "page" : undefined}>
-                  {c.name}
-                </Link>
+                <div key={c.slug || "all"} className="flex flex-col gap-1">
+                  <Link href={href({ kat: c.slug })}
+                    className={`flex items-center min-h-11 px-3.5 rounded-xl text-[15px] font-bold ${on ? "bg-ink text-white" : "text-ink hover:bg-white"}`}
+                    aria-current={on ? "page" : undefined}>
+                    {c.name}
+                  </Link>
+                  {subs.map((s) => {
+                    const sOn = s.slug === current?.slug;
+                    return (
+                      <Link key={s.slug} href={href({ kat: s.slug })}
+                        className={`flex items-center gap-2 min-h-10 ml-4 px-3.5 rounded-xl text-sm font-bold ${sOn ? "bg-ink text-white" : "text-ink hover:bg-white"}`}
+                        aria-current={sOn ? "page" : undefined}>
+                        <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full flex-none ${sOn ? "bg-orange" : "bg-[#9A9BA0]"}`} />
+                        {s.name}
+                      </Link>
+                    );
+                  })}
+                </div>
               );
             })}
           </div>
@@ -159,7 +176,10 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
 
         <div className="flex-[999_1_560px] min-w-0 flex flex-col gap-4">
           <div className="flex justify-between items-baseline flex-wrap gap-2">
-            <h2 className="h-display text-[34px]">{current?.name ?? "Celý katalog"}</h2>
+            <div>
+              {parent && <div className="text-sm font-bold text-muted">{parent.name}</div>}
+              <h2 className="h-display text-[34px]">{current?.name ?? "Celý katalog"}</h2>
+            </div>
             <div className="flex items-center gap-3">
               <span className="text-sm text-muted">{items.length} produktů</span>
               <div className="inline-flex rounded-full bg-white p-1" role="group" aria-label="Zobrazení">
@@ -172,6 +192,16 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
               </div>
             </div>
           </div>
+          {current?.description && <p className="text-[15px] text-muted max-w-[820px] -mt-2">{current.description}</p>}
+          {current && childrenOf(current.id).length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {childrenOf(current.id).map((s) => (
+                <Link key={s.slug} href={href({ kat: s.slug })} className="h-10 px-4 rounded-full bg-white text-ink text-sm font-bold border border-[#C9CACC] inline-flex items-center hover:border-ink">
+                  {s.name} →
+                </Link>
+              ))}
+            </div>
+          )}
           {items.length === 0 ? (
             <p className="bg-card rounded-2xl p-6 text-muted">Zatím tu nic není. Zkuste jinou kategorii nebo nám zavolejte.</p>
           ) : !tiles ? (

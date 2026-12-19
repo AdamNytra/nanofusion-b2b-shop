@@ -183,6 +183,8 @@ const MAP: Record<string, () => React.ReactNode> = {
   "cistici-chemie": () => <Canister />,
   impregnace: Drop,
   "barvy-na-strechy": Paint,
+  "barvy-taskove": Paint,
+  "barvy-plechove": Paint,
   prislusenstvi: Accessories,
   strechy: Roof,
   fasady: Facade,

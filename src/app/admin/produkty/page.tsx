@@ -32,7 +32,7 @@ function ProductForm({ p, categories }: { p?: AdminProduct; categories: Category
         <div className="sm:col-span-1 lg:col-span-3">{f("name", "Název", p?.name, { required: true })}</div>
         <label className="flex flex-col gap-1"><span className="label">Kategorie</span>
           <select name="category_id" defaultValue={p?.category_id ?? categories[0]?.id} className="input">
-            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.parent_id ? `${categories.find((x) => x.id === c.parent_id)?.name ?? ""} › ${c.name}` : c.name}</option>)}
           </select></label>
         {f("base_price", "Základní cena bez DPH (Kč)", p?.base_price, { inputMode: "decimal" })}
         {f("unit", "Jednotka", p?.unit ?? "ks")}
