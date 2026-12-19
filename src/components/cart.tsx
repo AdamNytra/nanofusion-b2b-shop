@@ -69,7 +69,7 @@ export function CartButton() {
   );
 }
 
-export function AddToCart({ code, name, unit, withQty = false }: { code: string; name: string; unit: string; withQty?: boolean }) {
+export function AddToCart({ code, name, unit, withQty = false, compact = false }: { code: string; name: string; unit: string; withQty?: boolean; compact?: boolean }) {
   const { add, lines } = useCart();
   const [qty, setQty] = useState(1);
   const inCart = lines.find((l) => l.code === code)?.qty ?? 0;
@@ -83,12 +83,14 @@ export function AddToCart({ code, name, unit, withQty = false }: { code: string;
             min={1}
             value={qty}
             onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
-            className="input w-20 text-center"
+            className={`input text-center ${compact ? "w-16 h-10" : "w-20"}`}
+            aria-label={`Množství: ${name}`}
           />
         </label>
       )}
-      <button type="button" className="btn flex-1" onClick={() => add({ code, name, unit }, withQty ? qty : 1)}>
-        {inCart ? `V objednávce: ${inCart} (přidat)` : "Přidat do objednávky"}
+      <button type="button" className={`btn flex-1 ${compact ? "h-10! px-3! text-sm whitespace-nowrap" : ""}`} onClick={() => add({ code, name, unit }, withQty ? qty : 1)}
+        aria-label={compact ? `Přidat ${name} do objednávky` : undefined}>
+        {compact ? (inCart ? `✓ ${inCart} · Přidat` : "Přidat") : inCart ? `V objednávce: ${inCart} (přidat)` : "Přidat do objednávky"}
       </button>
     </div>
   );

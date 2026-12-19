@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
+import ProductTable from "@/components/ProductTable";
 import QuickOrder from "@/components/QuickOrder";
 import Pic from "@/components/Pic";
 import { getCategories, getPrices, getProducts, getSiteSettings } from "@/lib/data";
@@ -14,6 +15,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
   const kat = one(sp.kat);
   const pouziti = one(sp.pouziti);
   const q = one(sp.q);
+  const tiles = one(sp.zobrazeni) === "dlazdice";
 
   const [categories, viewer, site] = await Promise.all([getCategories(), getViewer(), getSiteSettings()]);
   const current = categories.find((c) => c.slug === kat);
@@ -28,15 +30,16 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
   const surfaceImg: Record<string, string | null | undefined> = {
     strechy: site?.surface_strechy_image_url, fasady: site?.surface_fasady_image_url, dlazby: site?.surface_dlazby_image_url,
   };
-  const href = (next: { kat?: string; pouziti?: string }) => {
+  const href = (next: { kat?: string; pouziti?: string; tiles?: boolean }) => {
     const p = new URLSearchParams();
     const k = next.kat ?? kat;
     const u = next.pouziti ?? pouziti;
     if (k) p.set("kat", k);
     if (u) p.set("pouziti", u);
     if (q) p.set("q", q);
+    if (next.tiles ?? tiles) p.set("zobrazeni", "dlazdice");
     const s = p.toString();
-    return s ? `/?${s}` : "/";
+    return `${s ? `/?${s}` : "/"}#katalog`;
   };
   const showPrices = viewer.approved || viewer.isAdmin;
 
@@ -156,10 +159,22 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
         <div className="flex-[999_1_560px] min-w-0 flex flex-col gap-4">
           <div className="flex justify-between items-baseline flex-wrap gap-2">
             <h2 className="h-display text-[34px]">{current?.name ?? "Celý katalog"}</h2>
-            <span className="text-sm text-muted">{products.length} produktů</span>
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-muted">{products.length} produktů</span>
+              <div className="inline-flex rounded-full bg-white p-1" role="group" aria-label="Zobrazení">
+                {[{ on: !tiles, label: "Tabulka", t: false }, { on: tiles, label: "Dlaždice", t: true }].map((o) => (
+                  <Link key={o.label} href={href({ tiles: o.t })} aria-current={o.on ? "true" : undefined}
+                    className={`h-9 px-4 rounded-full text-sm font-bold inline-flex items-center ${o.on ? "bg-ink text-white" : "text-ink"}`}>
+                    {o.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
           {products.length === 0 ? (
             <p className="bg-card rounded-2xl p-6 text-muted">Zatím tu nic není. Zkuste jinou kategorii nebo nám zavolejte.</p>
+          ) : !tiles ? (
+            <ProductTable products={products} catName={catName} catSlug={catSlug} prices={prices} showPrices={showPrices} />
           ) : (
             <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
               {products.map((p) => (
