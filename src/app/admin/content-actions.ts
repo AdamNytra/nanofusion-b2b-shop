@@ -48,6 +48,11 @@ export async function saveProduct(formData: FormData) {
     supplier: str(formData.get("supplier")),
     supplier_code: str(formData.get("supplier_code")),
     description: str(formData.get("description")),
+    purchase_price: num(formData.get("purchase_price")),
+    params: String(formData.get("params") ?? "").split("\n").map((l) => {
+      const i = l.indexOf(":");
+      return i > 0 ? { k: l.slice(0, i).trim(), v: l.slice(i + 1).trim() } : null;
+    }).filter((x): x is { k: string; v: string } => Boolean(x && x.k && x.v)),
     sds_url: str(formData.get("sds_url")),
     tds_url: str(formData.get("tds_url")),
     active: formData.get("active") === "on",

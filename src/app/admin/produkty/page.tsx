@@ -9,7 +9,7 @@ import { saveProduct } from "../content-actions";
 type AdminProduct = {
   id: string; code: string; name: string; description: string | null; category_id: string; surfaces: string[];
   unit: string; pack_size: string | null; base_price: number | null; vat_rate: number; lead_time: string | null;
-  supplier: string | null; supplier_code: string | null; image_url: string | null; sds_url: string | null; tds_url: string | null; active: boolean;
+  supplier: string | null; supplier_code: string | null; purchase_price: number | null; params: { k: string; v: string }[]; image_url: string | null; sds_url: string | null; tds_url: string | null; active: boolean;
 };
 
 function ProductForm({ p, categories }: { p?: AdminProduct; categories: Category[] }) {
@@ -41,6 +41,7 @@ function ProductForm({ p, categories }: { p?: AdminProduct; categories: Category
         {f("lead_time", "Dodací lhůta", p?.lead_time, { placeholder: "např. 5–7 pracovních dnů" })}
         {f("supplier", "Dodavatel (interní)", p?.supplier)}
         {f("supplier_code", "Kód u dodavatele (interní)", p?.supplier_code)}
+        {f("purchase_price", "Nákupní cena bez DPH (interní)", p?.purchase_price, { inputMode: "decimal" })}
         <fieldset className="flex flex-col gap-1 sm:col-span-2"><legend className="label">Použití</legend>
           <div className="flex gap-4 min-h-11 items-center">
             {SURFACES.map((s) => (
@@ -53,6 +54,8 @@ function ProductForm({ p, categories }: { p?: AdminProduct; categories: Category
         {f("tds_url", "Odkaz na technický list", p?.tds_url, { type: "url" })}
         <label className="flex flex-col gap-1 sm:col-span-2 lg:col-span-4"><span className="label">Popis</span>
           <textarea name="description" defaultValue={p?.description ?? ""} rows={3} className="input py-2" /></label>
+        <label className="flex flex-col gap-1 sm:col-span-2 lg:col-span-4"><span className="label">Technické parametry (každý na řádek ve tvaru „Název: hodnota“)</span>
+          <textarea name="params" defaultValue={(p?.params ?? []).map((r) => `${r.k}: ${r.v}`).join("\n")} rows={5} className="input py-2 font-mono text-sm" placeholder={"Pracovní tlak: 30–220 bar\nPrůtok: 720 l/h"} /></label>
         <div className="flex flex-wrap gap-4 items-center sm:col-span-2 lg:col-span-4">
           <label className="flex gap-2 items-center font-bold text-sm"><input type="checkbox" name="active" defaultChecked={p?.active ?? true} className="w-5 h-5" /> Zobrazit v katalogu</label>
           <button className="btn ml-auto">{p ? "Uložit" : "Přidat produkt"}</button>

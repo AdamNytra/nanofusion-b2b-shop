@@ -38,6 +38,21 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
           <h1 className="h-display text-5xl">{p.name}</h1>
           <div className="text-muted">{p.surfaces.map(surfaceLabel).join(" · ")}</div>
           {p.description && <p className="leading-relaxed whitespace-pre-line">{p.description}</p>}
+          {p.params?.length > 0 && (
+            <div className="bg-white rounded-2xl overflow-hidden">
+              <h2 className="h-display text-xl px-4 pt-4 pb-2">Technické parametry</h2>
+              <table className="w-full text-sm">
+                <tbody>
+                  {p.params.map((r) => (
+                    <tr key={r.k} className="border-t border-[#ECEAE5]">
+                      <th scope="row" className="text-left font-normal text-muted py-2 px-4 w-1/2">{r.k}</th>
+                      <td className="py-2 px-4 font-bold text-ink">{r.v}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <dl className="grid grid-cols-2 gap-2 text-sm bg-card rounded-2xl p-4">
             <dt className="text-muted">Jednotka</dt><dd className="font-bold">{p.unit}</dd>
             {p.pack_size && <><dt className="text-muted">Balení</dt><dd className="font-bold">{p.pack_size}</dd></>}
