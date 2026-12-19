@@ -35,6 +35,7 @@ body {
   text-decoration-skip-ink: none;
 }
 
+@layer components {
 .btn {
   display: inline-flex;
   align-items: center;
@@ -66,6 +67,7 @@ body {
   background: #fff;
 }
 .label { font-size: 0.85rem; font-weight: 700; color: var(--color-ink); }
+}
 
 @media print {
   .no-print { display: none !important; }
