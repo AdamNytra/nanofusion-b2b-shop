@@ -3,6 +3,14 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Obnoví přihlášení (Supabase session) při každé navigaci.
 export async function proxy(request: NextRequest) {
+  // Odkaz z e-mailu přistál jinde než na /auth/callback: přesměrujeme ho tam.
+  const code = request.nextUrl.searchParams.get("code");
+  if (code && request.nextUrl.pathname !== "/auth/callback") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/callback";
+    url.search = `?code=${encodeURIComponent(code)}`;
+    return NextResponse.redirect(url);
+  }
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
