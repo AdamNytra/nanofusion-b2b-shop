@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AddToCart } from "@/components/cart";
 
-export type VariantOption = { code: string; name: string; label: string; color: string | null; unit: string; price: string | null };
+export type VariantOption = { code: string; name: string; label: string; color: string | null; unit: string; price: string | null; priceVat?: string | null };
 
 export function Swatch({ color, size = 18 }: { color: string | null; size?: number }) {
   return (
@@ -37,6 +37,7 @@ export function VariantRowControls({ options, showPrices }: { options: VariantOp
           <>
             <div className="font-extrabold text-ink tabular-nums">{v.price ?? "Na dotaz"}</div>
             <div className="text-xs text-muted">/ {v.unit}</div>
+            {v.priceVat && <div className="text-xs text-muted tabular-nums mt-0.5">{v.priceVat}</div>}
           </>
         ) : (
           <Link href="/prihlaseni" className="text-xs font-bold text-ink underline">Po přihlášení</Link>

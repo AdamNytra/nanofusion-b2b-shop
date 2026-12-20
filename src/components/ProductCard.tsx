@@ -4,7 +4,7 @@ import Illustration from "@/components/Illustration";
 import KeySpecs from "@/components/KeySpecs";
 import { SuitableFor } from "@/components/ProductTable";
 import { Swatch } from "@/components/VariantPicker";
-import { formatPrice, suitableFor, surfaceLabel, type Product } from "@/lib/catalog";
+import { formatPrice, formatVat, suitableFor, surfaceLabel, type Product } from "@/lib/catalog";
 
 export default function ProductCard({ p, title, variants, categoryName, categorySlug, price, showPrices }: {
   p: Product; title?: string; variants?: Product[]; categoryName: string; categorySlug: string; price: number | null | undefined; showPrices: boolean;
@@ -39,7 +39,10 @@ export default function ProductCard({ p, title, variants, categoryName, category
       <div className="flex justify-between items-baseline border-t border-[#ECEAE5] pt-2.5 mt-auto">
         {showPrices ? (
           <>
-            <span className="text-lg font-extrabold text-ink">{formatPrice(price) ?? "Cena na dotaz"}</span>
+            <span className="flex flex-col">
+              <span className="text-lg font-extrabold text-ink">{formatPrice(price) ?? "Cena na dotaz"}</span>
+              {formatVat(price, p.vat_rate) && <span className="text-xs text-muted tabular-nums">{formatVat(price, p.vat_rate)}</span>}
+            </span>
             <span className="text-xs text-muted">bez DPH / {p.unit}</span>
           </>
         ) : (

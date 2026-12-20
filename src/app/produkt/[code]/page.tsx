@@ -6,7 +6,7 @@ import { AddToCart } from "@/components/cart";
 import { Swatch } from "@/components/VariantPicker";
 import { SuitableFor } from "@/components/ProductTable";
 import { createClient, getViewer } from "@/lib/supabase/server";
-import { formatPrice, PRODUCT_COLUMNS, stepLabel, stepNo, suitableFor, surfaceLabel, systemSteps, type Product } from "@/lib/catalog";
+import { formatPrice, formatVat, PRODUCT_COLUMNS, stepLabel, stepNo, suitableFor, surfaceLabel, systemSteps, type Product } from "@/lib/catalog";
 
 function shortName(r: { name: string; group_name: string | null }) {
   const full = (r.group_name ?? r.name).replace(/^Impaguard\s+/i, "").replace(/,\s*\d+\s*l$/, "");
@@ -119,6 +119,7 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
                   <div className="flex items-baseline gap-2 flex-wrap">
                     <span className="text-3xl font-extrabold text-ink tabular-nums">{formatPrice(price) ?? "Cena na dotaz"}</span>
                     <span className="text-sm text-muted">bez DPH / {p.unit}</span>
+                    {formatVat(price, p.vat_rate) && <span className="basis-full text-sm text-muted tabular-nums">{formatVat(price, p.vat_rate)}</span>}
                   </div>
                 ) : (
                   <Link href="/prihlaseni" className="font-bold underline">Cenu uvidíte po přihlášení firemního účtu</Link>

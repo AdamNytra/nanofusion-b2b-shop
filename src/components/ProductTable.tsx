@@ -3,7 +3,7 @@ import { AddToCart } from "@/components/cart";
 import KeySpecs from "@/components/KeySpecs";
 import Pic from "@/components/Pic";
 import { Swatch, VariantRowControls } from "@/components/VariantPicker";
-import { formatPrice, suitableFor, surfaceLabel, type CatalogItem } from "@/lib/catalog";
+import { formatPrice, formatVat, suitableFor, surfaceLabel, type CatalogItem } from "@/lib/catalog";
 
 export default function ProductTable({ items, catName, catSlug, prices, showPrices, shadeColumn, attached, hideCategory }: {
   items: CatalogItem[]; catName: Map<string, string>; catSlug: Map<string, string>;
@@ -63,7 +63,7 @@ export default function ProductTable({ items, catName, catSlug, prices, showPric
                 {grouped ? (
                   <VariantRowControls showPrices={showPrices} options={it.variants.map((v) => ({
                     code: v.code, name: v.name, label: v.variant_name ?? v.code, color: v.variant_color, unit: v.unit,
-                    price: formatPrice(prices.get(v.id)),
+                    price: formatPrice(prices.get(v.id)), priceVat: formatVat(prices.get(v.id), v.vat_rate),
                   }))} />
                 ) : (
                   <>
@@ -73,6 +73,7 @@ export default function ProductTable({ items, catName, catSlug, prices, showPric
                         <>
                           <div className="font-extrabold text-ink tabular-nums text-base">{formatPrice(prices.get(p.id)) ?? "Na dotaz"}</div>
                           <div className="text-xs text-muted">/ {p.unit}</div>
+                          {formatVat(prices.get(p.id), p.vat_rate) && <div className="text-xs text-muted tabular-nums mt-0.5">{formatVat(prices.get(p.id), p.vat_rate)}</div>}
                         </>
                       ) : (
                         <Link href="/prihlaseni" className="text-xs font-bold text-ink underline">Po přihlášení</Link>

@@ -80,6 +80,9 @@ export const PRODUCT_COLUMNS =
 
 const czk = new Intl.NumberFormat("cs-CZ", { style: "currency", currency: "CZK", maximumFractionDigits: 2 });
 export const formatPrice = (v: number | null | undefined) => (v == null ? null : czk.format(Number(v)));
+// cena s DPH k zobrazení pod cenou bez DPH
+export const formatVat = (v: number | null | undefined, rate: number | string) =>
+  v == null ? null : `${czk.format(Math.round(Number(v) * (1 + Number(rate) / 100) * 100) / 100)} s DPH`;
 
 export const ORDER_STATUS: Record<string, string> = {
   submitted: "Přijatá",
