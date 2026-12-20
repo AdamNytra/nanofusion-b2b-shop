@@ -5,7 +5,7 @@ import QuickOrder from "@/components/QuickOrder";
 import Pic from "@/components/Pic";
 import { getCategories, getPrices, getProducts, getSiteSettings } from "@/lib/data";
 import { getViewer } from "@/lib/supabase/server";
-import { SURFACES, groupProducts, stepLabel, stepNo, systemSteps, type CatalogItem } from "@/lib/catalog";
+import { SURFACES, groupProducts, stepLabel, stepNo, systemSteps, type CatalogItem, ACCESSORY_KINDS } from "@/lib/catalog";
 
 type SP = Promise<{ [key: string]: string | string[] | undefined }>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -48,10 +48,14 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
   };
   const showPrices = viewer.approved || viewer.isAdmin;
   // Podkategorie barev: členění podle kroku nátěrového systému (podklad → barva → přísady)
-  const sections = current && !q && items.some((it) => it.first.system_step)
+  const kindSections = current && !q && items.some((it) => it.first.kind)
+    ? [...ACCESSORY_KINDS.map((k) => ({ ...k, items: items.filter((it) => it.first.kind === k.id) })),
+       { id: "ostatni", title: "Ostatní", note: "", items: items.filter((it) => !ACCESSORY_KINDS.some((k) => k.id === it.first.kind)) }].filter((s) => s.items.length > 0)
+    : null;
+  const sections = kindSections ?? (current && !q && items.some((it) => it.first.system_step)
     ? [...systemSteps(current.slug).map((st) => ({ ...st, items: items.filter((it) => it.first.system_step === st.id) })),
        { id: "ostatni", title: "Ostatní", note: "", items: items.filter((it) => !it.first.system_step) }].filter((s) => s.items.length > 0)
-    : null;
+    : null);
   const shadeColumn = items.some((it) => it.variants.length > 1 || Boolean(it.first.group_code));
   const renderList = (list: CatalogItem[], inSection = false) => !tiles ? (
     <ProductTable items={list} catName={catName} catSlug={catSlug} prices={prices} showPrices={showPrices}
@@ -243,15 +247,16 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
             <p className="bg-card rounded-2xl p-6 text-muted">Zatím tu nic není. Zkuste jinou kategorii nebo nám zavolejte.</p>
           ) : sections ? (
             <div className="flex flex-col gap-8">
-              <nav aria-label="Postup nátěru" className="grid gap-3 sm:grid-flow-col sm:auto-cols-fr">
+              <nav aria-label={kindSections ? "Druhy příslušenství" : "Postup nátěru"} className="grid gap-3 sm:grid-flow-col sm:auto-cols-fr">
                 {sections.map((sec, i) => (
                   <a key={sec.id} href={`#krok-${sec.id}`} className="group relative bg-white rounded-[16px] px-4 py-3 flex items-center gap-3 border border-[#ECEAE5] hover:border-ink">
-                    <span className="h-display text-lg w-8 h-8 shrink-0 rounded-full bg-orange text-ink inline-flex items-center justify-center">{stepNo(sec.title)}</span>
+                    {stepNo(sec.title) ? <span className="h-display text-lg w-8 h-8 shrink-0 rounded-full bg-orange text-ink inline-flex items-center justify-center">{stepNo(sec.title)}</span>
+                      : <span aria-hidden="true" className="w-2.5 h-2.5 shrink-0 rounded-full bg-orange" />}
                     <span className="min-w-0">
                       <span className="block text-[15px] font-extrabold leading-tight">{stepLabel(sec.title)}</span>
                       <span className="block text-xs text-muted mt-0.5">{sec.items.length} {sec.items.length === 1 ? "produkt" : sec.items.length < 5 ? "produkty" : "produktů"}</span>
                     </span>
-                    {i < sections.length - 1 && (
+                    {!kindSections && i < sections.length - 1 && (
                       <span aria-hidden="true" className="hidden sm:inline-flex absolute -right-[14px] top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-surface border border-[#ECEAE5] text-muted text-xs items-center justify-center">→</span>
                     )}
                   </a>
@@ -260,7 +265,8 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
               {sections.map((sec) => (
                 <section key={sec.id} id={`krok-${sec.id}`} className="scroll-mt-24">
                   <div className="bg-white rounded-t-[22px] border-b border-[#ECEAE5] px-5 py-3.5 flex items-center gap-3 flex-wrap">
-                    <span className="h-display text-lg w-8 h-8 shrink-0 rounded-full bg-orange text-ink inline-flex items-center justify-center">{stepNo(sec.title)}</span>
+                    {stepNo(sec.title) ? <span className="h-display text-lg w-8 h-8 shrink-0 rounded-full bg-orange text-ink inline-flex items-center justify-center">{stepNo(sec.title)}</span>
+                      : <span aria-hidden="true" className="w-2.5 h-2.5 shrink-0 rounded-full bg-orange" />}
                     <h3 className="h-display text-xl md:text-[22px] flex-1 min-w-[200px]">{stepLabel(sec.title)}</h3>
                     {sec.note && <p className="text-[13px] text-muted">{sec.note}</p>}
                   </div>

@@ -9,7 +9,7 @@ import Pic from "@/components/Pic";
 import Gallery from "@/components/Gallery";
 import { createClient, getViewer } from "@/lib/supabase/server";
 import { getPrices } from "@/lib/data";
-import { formatPrice, formatVat, PRODUCT_COLUMNS, stepLabel, stepNo, suitableFor, surfaceLabel, systemSteps, type Product } from "@/lib/catalog";
+import { formatPrice, formatVat, kindRank, PRODUCT_COLUMNS, stepLabel, stepNo, suitableFor, surfaceLabel, systemSteps, type Product } from "@/lib/catalog";
 
 function shortName(r: { name: string; group_name: string | null }) {
   const full = (r.group_name ?? r.name).replace(/^Impaguard\s+/i, "").replace(/,\s*\d+\s*l$/, "");
@@ -46,7 +46,7 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
       .filter((st) => st.items.length > 0 || st.id === p.system_step);
   }
   // „Další příslušenství / Další v kategorii“: u produktů bez nátěrového systému
-  type RelItem = { id: string; code: string; name: string; group_code: string | null; group_name: string | null; image_url: string | null; unit: string; vat_rate: number };
+  type RelItem = { id: string; code: string; name: string; group_code: string | null; group_name: string | null; image_url: string | null; unit: string; vat_rate: number; kind: string | null };
   let related: RelItem[] = [];
   // u myček ukazujeme příslušenství k nim
   const accessoryMode = p.categories?.slug === "vt-cistice";
@@ -56,10 +56,11 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
     if (acc) relCat = acc;
   }
   if (!p.system_step && p.categories) {
-    const { data: rel } = await supabase.from("products").select("id, code, name, group_code, group_name, image_url, unit, vat_rate")
+    const { data: rel } = await supabase.from("products").select("id, code, name, group_code, group_name, image_url, unit, vat_rate, kind")
       .or(`category_id.eq.${relCat.id},extra_category_ids.cs.{${relCat.id}}`).eq("active", true).neq("code", p.code).order("name").limit(24);
     const seen = new Set<string>([p.group_code ?? p.code]);
-    related = ((rel ?? []) as RelItem[]).filter((r) => { const k = r.group_code ?? r.code; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8);
+    related = ((rel ?? []) as RelItem[]).filter((r) => { const k = r.group_code ?? r.code; if (seen.has(k)) return false; seen.add(k); return true; })
+      .sort((a, b) => kindRank(a.kind) - kindRank(b.kind)).slice(0, 12);
   }
   const colorChart = p.group_code && siblings.length > 1 ? `/vzornik/${p.group_code.toLowerCase()}.pdf` : null;
   const viewer = await getViewer();

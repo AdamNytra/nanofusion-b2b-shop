@@ -31,6 +31,7 @@ export type Product = {
   system_step: "cisteni" | "podklad" | "barva" | "prisada" | null;
   prep_text: string | null;
   gallery?: string[];
+  kind?: string | null;
   application_text: string | null;
 };
 
@@ -76,8 +77,21 @@ export function systemSteps(catSlug: string) {
   ] as const;
 }
 
+/** Členění příslušenství podle druhu (products.kind), v pořadí jak se s myčkou pracuje. */
+export const ACCESSORY_KINDS = [
+  { id: "pistole", title: "Pistole", note: "" },
+  { id: "nastavce", title: "Nástavce", note: "" },
+  { id: "trysky", title: "Trysky a kryty trysek", note: "" },
+  { id: "hadice", title: "Hadice", note: "" },
+  { id: "spojky", title: "Spojky a redukce", note: "" },
+] as const;
+export const kindRank = (k: string | null | undefined) => {
+  const i = ACCESSORY_KINDS.findIndex((x) => x.id === k);
+  return i < 0 ? ACCESSORY_KINDS.length : i;
+};
+
 export const PRODUCT_COLUMNS =
-  "id, code, name, description, category_id, surfaces, unit, pack_size, vat_rate, lead_time, image_url, sds_url, tds_url, params, group_code, group_name, variant_name, variant_color, weight_kg, system_step, prep_text, application_text, gallery";
+  "id, code, name, description, category_id, surfaces, unit, pack_size, vat_rate, lead_time, image_url, sds_url, tds_url, params, group_code, group_name, variant_name, variant_color, weight_kg, system_step, prep_text, application_text, gallery, kind";
 
 const czk = new Intl.NumberFormat("cs-CZ", { style: "currency", currency: "CZK", maximumFractionDigits: 2 });
 export const formatPrice = (v: number | null | undefined) => (v == null ? null : czk.format(Number(v)));
