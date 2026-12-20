@@ -92,16 +92,16 @@ export default function ProductTable({ items, catName, catSlug, prices, showPric
   );
 }
 
-/** „Vhodné na“ jako štítky krytin. */
+/** „Vhodné na“ jako jemný řádek krytin oddělených tečkou. */
 export function SuitableFor({ text, dark }: { text: string | null; dark?: boolean }) {
   if (!text) return null;
   const parts = text.split(/,\s*(?![^()]*\))/).map((t) => t.trim()).filter(Boolean);
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-      <span className={`text-[11px] font-extrabold uppercase tracking-wide mr-0.5 ${dark ? "text-orange" : "text-ink"}`}>Vhodné na</span>
-      {parts.map((t) => (
-        <span key={t} className={`text-[12px] font-semibold leading-none px-2.5 py-1.5 rounded-full ${dark ? "bg-white/10 text-white" : "bg-orange/15 text-ink border border-orange/40"}`}>{t}</span>
+    <p className={`mt-1.5 text-[13px] leading-snug ${dark ? "text-white/80" : "text-ink/75"}`}>
+      <span className={`font-bold ${dark ? "text-orange" : "text-ink"}`}>Vhodné na: </span>
+      {parts.map((t, i) => (
+        <span key={t}>{i > 0 && <span aria-hidden="true" className="text-orange font-bold"> · </span>}{t}</span>
       ))}
-    </div>
+    </p>
   );
 }

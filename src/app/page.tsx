@@ -245,28 +245,24 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
             <div className="flex flex-col gap-8">
               <nav aria-label="Postup nátěru" className="grid gap-3 sm:grid-flow-col sm:auto-cols-fr">
                 {sections.map((sec, i) => (
-                  <a key={sec.id} href={`#krok-${sec.id}`} className="group relative bg-white rounded-[18px] p-4 flex items-center gap-3 border border-[#ECEAE5] hover:border-ink">
-                    <span className="h-display text-2xl w-11 h-11 shrink-0 rounded-full bg-orange text-ink inline-flex items-center justify-center">{i + 1}</span>
+                  <a key={sec.id} href={`#krok-${sec.id}`} className="group relative bg-white rounded-[16px] px-4 py-3 flex items-center gap-3 border border-[#ECEAE5] hover:border-ink">
+                    <span className="h-display text-lg w-8 h-8 shrink-0 rounded-full bg-orange text-ink inline-flex items-center justify-center">{i + 1}</span>
                     <span className="min-w-0">
                       <span className="block text-[15px] font-extrabold leading-tight">{sec.title.replace(/^\d+\.\s*/, "")}</span>
                       <span className="block text-xs text-muted mt-0.5">{sec.items.length} {sec.items.length === 1 ? "produkt" : sec.items.length < 5 ? "produkty" : "produktů"}</span>
                     </span>
                     {i < sections.length - 1 && (
-                      <span aria-hidden="true" className="hidden sm:inline-flex absolute -right-[14px] top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-ink text-orange text-xs items-center justify-center">→</span>
+                      <span aria-hidden="true" className="hidden sm:inline-flex absolute -right-[14px] top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-surface border border-[#ECEAE5] text-muted text-xs items-center justify-center">→</span>
                     )}
                   </a>
                 ))}
               </nav>
               {sections.map((sec, i) => (
-                <section key={sec.id} id={`krok-${sec.id}`} className="scroll-mt-24 rounded-[22px] shadow-[0_1px_0_#ECEAE5]">
-                  <div className="bg-ink text-white rounded-t-[22px] px-5 py-4 flex items-center gap-4 flex-wrap relative overflow-hidden">
-                    <span aria-hidden="true" className="absolute left-0 top-0 bottom-0 w-1.5 bg-orange" />
-                    <span className="h-display text-[34px] w-14 h-14 shrink-0 rounded-full bg-orange text-ink inline-flex items-center justify-center">{i + 1}</span>
-                    <div className="flex-1 min-w-[220px]">
-                      <span className="block text-[11px] font-extrabold uppercase tracking-[0.14em] text-orange">Krok {i + 1} z {sections.length}</span>
-                      <h3 className="h-display text-white! text-2xl md:text-[30px] leading-none mt-1">{sec.title.replace(/^\d+\.\s*/, "")}</h3>
-                    </div>
-                    {sec.note && <p className="text-sm text-white/70 max-w-[360px]">{sec.note}</p>}
+                <section key={sec.id} id={`krok-${sec.id}`} className="scroll-mt-24">
+                  <div className="bg-white rounded-t-[22px] border-b border-[#ECEAE5] px-5 py-3.5 flex items-center gap-3 flex-wrap">
+                    <span className="h-display text-lg w-8 h-8 shrink-0 rounded-full bg-orange text-ink inline-flex items-center justify-center">{i + 1}</span>
+                    <h3 className="h-display text-xl md:text-[22px] flex-1 min-w-[200px]">{sec.title.replace(/^\d+\.\s*/, "")}</h3>
+                    {sec.note && <p className="text-[13px] text-muted">{sec.note}</p>}
                   </div>
                   {renderList(sec.items, true)}
                 </section>
