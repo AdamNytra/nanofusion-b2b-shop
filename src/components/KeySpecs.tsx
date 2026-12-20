@@ -18,7 +18,7 @@ export default function KeySpecs({ p, size = "md", overlay = false }: { p: Pick<
   return (
     <div className={`flex flex-wrap gap-1.5 ${overlay ? "absolute left-2.5 bottom-2.5 right-2.5" : ""}`}>
       {specs.map((s) => (
-        <span key={s.label} className={`inline-flex items-baseline gap-1.5 rounded-full bg-ink text-white font-extrabold tabular-nums ${pad}`}>
+        <span key={s.label} className={`inline-flex items-baseline gap-1.5 whitespace-nowrap rounded-full bg-ink text-white font-extrabold tabular-nums ${pad}`}>
           <span className="font-bold text-orange">{s.label}</span>
           {s.value}
         </span>

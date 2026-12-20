@@ -19,7 +19,7 @@ export function VariantRowControls({ options, showPrices }: { options: VariantOp
   const v = options.find((o) => o.code === code) ?? options[0];
   return (
     <>
-      <td className="py-2 px-2">
+      <td className="py-3 px-3">
         <div className="flex items-center gap-2">
           <Swatch color={v.color} size={22} />
           <label className="sr-only" htmlFor={`v-${options[0].code}`}>Odstín</label>
@@ -29,7 +29,7 @@ export function VariantRowControls({ options, showPrices }: { options: VariantOp
         </div>
         <div className="text-xs text-muted mt-1">Kód {v.code}</div>
       </td>
-      <td className="py-2 px-2 text-right whitespace-nowrap">
+      <td className="py-3 px-3 text-right whitespace-nowrap">
         {showPrices ? (
           <>
             <div className="font-extrabold text-ink tabular-nums">{v.price ?? "Na dotaz"}</div>
@@ -39,7 +39,7 @@ export function VariantRowControls({ options, showPrices }: { options: VariantOp
           <Link href="/prihlaseni" className="text-xs font-bold text-ink underline">Po přihlášení</Link>
         )}
       </td>
-      <td className="py-2 pl-2 pr-4">
+      <td className="py-3 pl-3 pr-4">
         <AddToCart key={v.code} code={v.code} name={v.name} unit={v.unit} withQty compact />
       </td>
     </>
