@@ -3,7 +3,7 @@ import { AddToCart } from "@/components/cart";
 import KeySpecs from "@/components/KeySpecs";
 import Pic from "@/components/Pic";
 import { Swatch, VariantRowControls } from "@/components/VariantPicker";
-import { formatPrice, surfaceLabel, type CatalogItem } from "@/lib/catalog";
+import { formatPrice, suitableFor, surfaceLabel, type CatalogItem } from "@/lib/catalog";
 
 export default function ProductTable({ items, catName, catSlug, prices, showPrices }: {
   items: CatalogItem[]; catName: Map<string, string>; catSlug: Map<string, string>;
@@ -51,6 +51,9 @@ export default function ProductTable({ items, catName, catSlug, prices, showPric
                       </span>
                     )}
                   </div>
+                  {suitableFor(p) && (
+                    <div className="text-[13px] mt-1.5 leading-snug"><span className="font-extrabold text-ink">Vhodné na:</span> <span className="text-ink/80">{suitableFor(p)}</span></div>
+                  )}
                   <div className="text-xs text-muted mt-0.5">{catName.get(p.category_id)}{p.surfaces.length > 0 && ` · ${p.surfaces.map(surfaceLabel).join(", ")}`}</div>
                 </td>
                 {grouped ? (

@@ -3,7 +3,7 @@ import { AddToCart } from "@/components/cart";
 import Illustration from "@/components/Illustration";
 import KeySpecs from "@/components/KeySpecs";
 import { Swatch } from "@/components/VariantPicker";
-import { formatPrice, surfaceLabel, type Product } from "@/lib/catalog";
+import { formatPrice, suitableFor, surfaceLabel, type Product } from "@/lib/catalog";
 
 export default function ProductCard({ p, title, variants, categoryName, categorySlug, price, showPrices }: {
   p: Product; title?: string; variants?: Product[]; categoryName: string; categorySlug: string; price: number | null | undefined; showPrices: boolean;
@@ -26,6 +26,7 @@ export default function ProductCard({ p, title, variants, categoryName, category
       <h3 className="text-base leading-snug font-extrabold text-ink min-h-11">
         <Link href={`/produkt/${encodeURIComponent(p.code)}`} className="hover:underline">{title ?? p.name}</Link>
       </h3>
+      {suitableFor(p) && <p className="text-[13px] leading-snug"><span className="font-extrabold">Vhodné na:</span> {suitableFor(p)}</p>}
       {variants && (
         <div className="flex items-center gap-1 flex-wrap text-[13px] text-muted">
           {variants.slice(0, 10).map((v) => <Swatch key={v.id} color={v.variant_color} size={14} />)}

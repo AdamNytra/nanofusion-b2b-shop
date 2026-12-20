@@ -5,7 +5,7 @@ import { keySpecs } from "@/components/KeySpecs";
 import { AddToCart } from "@/components/cart";
 import { Swatch } from "@/components/VariantPicker";
 import { createClient, getViewer } from "@/lib/supabase/server";
-import { formatPrice, PRODUCT_COLUMNS, surfaceLabel, type Product } from "@/lib/catalog";
+import { formatPrice, PRODUCT_COLUMNS, suitableFor, surfaceLabel, type Product } from "@/lib/catalog";
 
 export default async function ProductPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
@@ -64,6 +64,9 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
                 {(p.group_name ?? p.name).split(/(\S*\d\S*)/).map((part, i) =>
                   i % 2 ? <span key={i} className="whitespace-nowrap">{part.replace(/-/g, "\u2011")}</span> : part)}
               </h1>
+              {suitableFor(p) && (
+                <p className="text-[15px] text-white/85 leading-snug -mt-1"><span className="font-extrabold text-orange">Vhodné na:</span> {suitableFor(p)}</p>
+              )}
               {tiles.length > 0 && (
                 <div className="grid grid-cols-2 gap-3">
                   {tiles.map((t) => (

@@ -5,7 +5,7 @@ import QuickOrder from "@/components/QuickOrder";
 import Pic from "@/components/Pic";
 import { getCategories, getPrices, getProducts, getSiteSettings } from "@/lib/data";
 import { getViewer } from "@/lib/supabase/server";
-import { SURFACES, groupProducts } from "@/lib/catalog";
+import { SURFACES, groupProducts, systemSteps, type CatalogItem } from "@/lib/catalog";
 
 type SP = Promise<{ [key: string]: string | string[] | undefined }>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -47,6 +47,21 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
     return `${s ? `/?${s}` : "/"}#katalog`;
   };
   const showPrices = viewer.approved || viewer.isAdmin;
+  // Podkategorie barev: členění podle kroku nátěrového systému (podklad → barva → přísady)
+  const sections = current && !q && items.some((it) => it.first.system_step)
+    ? [...systemSteps(current.slug).map((st) => ({ ...st, items: items.filter((it) => it.first.system_step === st.id) })),
+       { id: "ostatni", title: "Ostatní", note: "", items: items.filter((it) => !it.first.system_step) }].filter((s) => s.items.length > 0)
+    : null;
+  const renderList = (list: CatalogItem[]) => !tiles ? (
+    <ProductTable items={list} catName={catName} catSlug={catSlug} prices={prices} showPrices={showPrices} />
+  ) : (
+    <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
+      {list.map((it) => (
+        <ProductCard key={it.key} p={it.first} title={it.name} variants={it.variants.length > 1 ? it.variants : undefined}
+          categoryName={catName.get(it.first.category_id) ?? ""} categorySlug={catSlug.get(it.first.category_id) ?? ""} price={prices.get(it.first.id)} showPrices={showPrices} />
+      ))}
+    </div>
+  );
   const landing = Boolean(current && childrenOf(current.id).length > 0 && !showAll && !q && !pouziti);
 
   return (
@@ -224,15 +239,20 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
             </>
           ) : items.length === 0 ? (
             <p className="bg-card rounded-2xl p-6 text-muted">Zatím tu nic není. Zkuste jinou kategorii nebo nám zavolejte.</p>
-          ) : !tiles ? (
-            <ProductTable items={items} catName={catName} catSlug={catSlug} prices={prices} showPrices={showPrices} />
-          ) : (
-            <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
-              {items.map((it) => (
-                <ProductCard key={it.key} p={it.first} title={it.name} variants={it.variants.length > 1 ? it.variants : undefined}
-                  categoryName={catName.get(it.first.category_id) ?? ""} categorySlug={catSlug.get(it.first.category_id) ?? ""} price={prices.get(it.first.id)} showPrices={showPrices} />
+          ) : sections ? (
+            <div className="flex flex-col gap-8">
+              {sections.map((sec) => (
+                <section key={sec.id} className="flex flex-col gap-3">
+                  <div className="flex items-end justify-between gap-4 flex-wrap border-b-2 border-ink pb-2">
+                    <h3 className="h-display text-2xl md:text-[28px]"><span className="underline-orange">{sec.title}</span></h3>
+                    {sec.note && <p className="text-sm text-muted">{sec.note}</p>}
+                  </div>
+                  {renderList(sec.items)}
+                </section>
               ))}
             </div>
+          ) : (
+            renderList(items)
           )}
         </div>
       </div>

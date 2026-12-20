@@ -28,6 +28,7 @@ export type Product = {
   variant_name: string | null;
   variant_color: string | null;
   weight_kg: number | null;
+  system_step: "podklad" | "barva" | "prisada" | null;
 };
 
 /** Položka katalogu: samostatný produkt, nebo skupina odstínů (varianty se stejným group_code). */
@@ -47,8 +48,22 @@ export function groupProducts(products: Product[]): CatalogItem[] {
   return out;
 }
 
+/** Text parametru „Vhodné na“ (na jaké krytiny / povrchy je produkt). */
+export const suitableFor = (p: Pick<Product, "params">) => p.params?.find((x) => /^vhodn/i.test(x.k))?.v ?? null;
+
+/** Kroky nátěrového systému pro členění podkategorie. Plechové střechy mají jiný název prvního kroku. */
+export function systemSteps(catSlug: string) {
+  const metal = /plech/.test(catSlug);
+  return [
+    { id: "podklad", title: metal ? "1. Příprava podkladu a antikorozní základ" : "1. Penetrace a základní nátěry",
+      note: metal ? "Odrezovač na zkorodovaná místa, pak antikorozní základ na kov." : "Na savé nebo problematické krytiny před vrchní barvou." },
+    { id: "barva", title: "2. Barvy (vrchní nátěr)", note: "U každé barvy je uvedeno, na jaké krytiny se hodí." },
+    { id: "prisada", title: "3. Přísady a doplňky", note: "Přidávají se do barvy nebo na hotový nátěr." },
+  ] as const;
+}
+
 export const PRODUCT_COLUMNS =
-  "id, code, name, description, category_id, surfaces, unit, pack_size, vat_rate, lead_time, image_url, sds_url, tds_url, params, group_code, group_name, variant_name, variant_color, weight_kg";
+  "id, code, name, description, category_id, surfaces, unit, pack_size, vat_rate, lead_time, image_url, sds_url, tds_url, params, group_code, group_name, variant_name, variant_color, weight_kg, system_step";
 
 const czk = new Intl.NumberFormat("cs-CZ", { style: "currency", currency: "CZK", maximumFractionDigits: 2 });
 export const formatPrice = (v: number | null | undefined) => (v == null ? null : czk.format(Number(v)));
