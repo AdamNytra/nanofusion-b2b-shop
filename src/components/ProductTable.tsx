@@ -15,7 +15,7 @@ export default function ProductTable({ items, catName, catSlug, prices, showPric
       <table className="w-full text-sm border-collapse min-w-[820px]">
         <thead>
           <tr className="text-left text-xs font-extrabold uppercase tracking-wide text-muted border-b border-[#ECEAE5]">
-            <th scope="col" className="py-3 pl-4 pr-3 w-[136px]"><span className="sr-only">Obrázek</span></th>
+            <th scope="col" className="py-3 pl-4 pr-3 w-[166px]"><span className="sr-only">Obrázek</span></th>
             <th scope="col" className="py-3 px-3">Produkt</th>
             {anyGrouped && <th scope="col" className="py-3 px-3 w-56">Odstín</th>}
             <th scope="col" className="py-3 px-3 w-32 text-right">Cena bez DPH</th>
@@ -36,7 +36,7 @@ export default function ProductTable({ items, catName, catSlug, prices, showPric
               <tr key={it.key} className="border-b border-[#ECEAE5] last:border-0 hover:bg-surface/60 align-middle">
                 <td className="py-3 pl-4 pr-3">
                   <Link href={url} tabIndex={-1} aria-hidden="true" className="block">
-                    <Pic src={p.image_url} kind={catSlug.get(p.category_id) ?? ""} alt="" className="w-[120px] h-[96px] rounded-xl object-contain! bg-white border border-[#ECEAE5]" />
+                    <Pic src={p.image_url} kind={catSlug.get(p.category_id) ?? ""} alt="" className="w-[150px] h-[112px] rounded-xl object-contain! bg-white border border-[#ECEAE5]" />
                   </Link>
                 </td>
                 <td className="py-3 px-3">
