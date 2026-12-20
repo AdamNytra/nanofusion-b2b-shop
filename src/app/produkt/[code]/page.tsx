@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Illustration from "@/components/Illustration";
+import KeySpecs from "@/components/KeySpecs";
 import { AddToCart } from "@/components/cart";
 import { Swatch } from "@/components/VariantPicker";
 import { createClient, getViewer } from "@/lib/supabase/server";
@@ -35,12 +36,15 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
         {p.categories && <> / <Link href={`/?kat=${p.categories.slug}`} className="underline">{p.categories.name}</Link></>}
       </nav>
       <div className="grid gap-8 md:grid-cols-2">
-        {p.image_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.image_url} alt={p.name} className="w-full aspect-[4/3] object-contain bg-card rounded-[22px]" />
-        ) : (
-          <Illustration kind={p.categories?.parent?.slug ?? p.categories?.slug ?? ""} className="w-full aspect-[4/3] rounded-[22px]" label="Ilustrační obrázek" />
-        )}
+        <div className="relative self-start">
+          {p.image_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={p.image_url} alt={p.name} className="w-full aspect-[4/3] object-contain bg-card rounded-[22px]" />
+          ) : (
+            <Illustration kind={p.categories?.parent?.slug ?? p.categories?.slug ?? ""} className="w-full aspect-[4/3] rounded-[22px]" label="Ilustrační obrázek" />
+          )}
+          <div className="absolute left-4 bottom-4 right-4"><KeySpecs p={p} size="lg" /></div>
+        </div>
         <div className="flex flex-col gap-4">
           <div className="text-sm font-extrabold text-muted tracking-wide">{p.code}</div>
           <h1 className="h-display text-5xl">{p.group_name ?? p.name}</h1>

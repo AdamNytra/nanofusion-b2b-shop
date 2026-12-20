@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AddToCart } from "@/components/cart";
+import KeySpecs from "@/components/KeySpecs";
 import Pic from "@/components/Pic";
 import { Swatch, VariantRowControls } from "@/components/VariantPicker";
 import { formatPrice, surfaceLabel, type CatalogItem } from "@/lib/catalog";
@@ -31,11 +32,12 @@ export default function ProductTable({ items, catName, catSlug, prices, showPric
               <tr key={it.key} className="border-b border-[#ECEAE5] last:border-0 hover:bg-surface/60 align-middle">
                 <td className="py-2 pl-4 pr-2">
                   <Link href={url} tabIndex={-1} aria-hidden="true">
-                    <Pic src={p.image_url} kind={catSlug.get(p.category_id) ?? ""} alt="" className="w-12 h-12 rounded-lg object-contain! bg-white" />
+                    <Pic src={p.image_url} kind={catSlug.get(p.category_id) ?? ""} alt="" className="w-14 h-14 rounded-lg object-contain! bg-white" />
                   </Link>
                 </td>
                 <td className="py-2 px-2">
                   <Link href={url} className="font-extrabold text-ink hover:underline leading-snug">{it.name}</Link>
+                  <div className="mt-1 empty:hidden"><KeySpecs p={p} size="sm" /></div>
                   <div className="text-xs text-muted mt-0.5 flex items-center gap-1.5 flex-wrap">
                     <span>{catName.get(p.category_id)}{p.surfaces.length > 0 && ` · ${p.surfaces.map(surfaceLabel).join(", ")}`}</span>
                     {grouped && (

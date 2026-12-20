@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AddToCart } from "@/components/cart";
 import Illustration from "@/components/Illustration";
+import KeySpecs from "@/components/KeySpecs";
 import { Swatch } from "@/components/VariantPicker";
 import { formatPrice, surfaceLabel, type Product } from "@/lib/catalog";
 
@@ -9,13 +10,14 @@ export default function ProductCard({ p, title, variants, categoryName, category
 }) {
   return (
     <article className="bg-card rounded-[22px] p-3.5 flex flex-col gap-2.5">
-      <Link href={`/produkt/${encodeURIComponent(p.code)}`} className="block">
+      <Link href={`/produkt/${encodeURIComponent(p.code)}`} className="block relative">
         {p.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.image_url} alt={p.name} className="aspect-[4/3] w-full object-contain rounded-[14px] bg-surface" />
         ) : (
           <Illustration kind={categorySlug} className="aspect-[4/3] w-full rounded-[14px]" label={`Ilustrační obrázek: ${categoryName}`} />
         )}
+        <KeySpecs p={p} overlay />
       </Link>
       <div className="flex justify-between gap-2 text-xs font-extrabold text-muted tracking-wide">
         <span>{p.code}</span>
