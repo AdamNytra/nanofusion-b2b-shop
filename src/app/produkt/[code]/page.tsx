@@ -6,6 +6,7 @@ import { AddToCart } from "@/components/cart";
 import { Swatch } from "@/components/VariantPicker";
 import { SuitableFor } from "@/components/ProductTable";
 import Pic from "@/components/Pic";
+import Gallery from "@/components/Gallery";
 import { createClient, getViewer } from "@/lib/supabase/server";
 import { getPrices } from "@/lib/data";
 import { formatPrice, formatVat, PRODUCT_COLUMNS, stepLabel, stepNo, suitableFor, surfaceLabel, systemSteps, type Product } from "@/lib/catalog";
@@ -90,7 +91,9 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
           <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr] items-stretch">
             <div className="relative bg-white rounded-[26px] p-6 flex items-center justify-center lg:min-h-[420px]">
               <span aria-hidden="true" className="absolute top-5 left-5 w-3 h-3 rounded-full bg-orange" />
-              {p.image_url ? (
+              {p.image_url && p.gallery?.length ? (
+                <Gallery images={[p.image_url, ...p.gallery]} alt={p.name} />
+              ) : p.image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={p.image_url} alt={p.name} className="w-full aspect-[4/3] object-contain lg:absolute lg:inset-6 lg:w-[calc(100%-3rem)] lg:h-[calc(100%-3rem)] lg:aspect-auto" />
               ) : (

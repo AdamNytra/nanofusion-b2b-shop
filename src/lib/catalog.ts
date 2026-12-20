@@ -30,6 +30,7 @@ export type Product = {
   weight_kg: number | null;
   system_step: "cisteni" | "podklad" | "barva" | "prisada" | null;
   prep_text: string | null;
+  gallery?: string[];
   application_text: string | null;
 };
 
@@ -76,7 +77,7 @@ export function systemSteps(catSlug: string) {
 }
 
 export const PRODUCT_COLUMNS =
-  "id, code, name, description, category_id, surfaces, unit, pack_size, vat_rate, lead_time, image_url, sds_url, tds_url, params, group_code, group_name, variant_name, variant_color, weight_kg, system_step, prep_text, application_text";
+  "id, code, name, description, category_id, surfaces, unit, pack_size, vat_rate, lead_time, image_url, sds_url, tds_url, params, group_code, group_name, variant_name, variant_color, weight_kg, system_step, prep_text, application_text, gallery";
 
 const czk = new Intl.NumberFormat("cs-CZ", { style: "currency", currency: "CZK", maximumFractionDigits: 2 });
 export const formatPrice = (v: number | null | undefined) => (v == null ? null : czk.format(Number(v)));
