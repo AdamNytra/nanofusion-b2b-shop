@@ -60,7 +60,10 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
                 {catLabel && <span className="text-orange uppercase">{catLabel}</span>}
                 <span className="text-ondark-muted">Kód {p.code}</span>
               </div>
-              <h1 className="h-display text-white! text-4xl md:text-5xl">{p.group_name ?? p.name}</h1>
+              <h1 className="h-display text-white! text-4xl md:text-5xl">
+                {(p.group_name ?? p.name).split(/(\S*\d\S*)/).map((part, i) =>
+                  i % 2 ? <span key={i} className="whitespace-nowrap">{part.replace(/-/g, "\u2011")}</span> : part)}
+              </h1>
               {tiles.length > 0 && (
                 <div className="grid grid-cols-2 gap-3">
                   {tiles.map((t) => (
@@ -136,15 +139,18 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
         <div className="flex flex-col gap-4">
           {p.params?.length > 0 && (
             <div className="bg-white rounded-[22px] overflow-hidden">
-              <h2 className="h-display text-2xl px-5 pt-5 pb-3">Technické parametry</h2>
+              <h2 className="h-display text-2xl px-5 pt-5 pb-3"><span className="underline-orange">Technické parametry</span></h2>
               <table className="w-full text-sm">
                 <tbody>
-                  {p.params.map((r, i) => (
-                    <tr key={r.k} className={i % 2 ? "" : "bg-surface"}>
-                      <th scope="row" className="text-left font-normal text-muted py-2.5 px-5 w-1/2 align-top">{r.k}</th>
-                      <td className="py-2.5 px-5 font-bold text-ink">{r.v}</td>
-                    </tr>
-                  ))}
+                  {p.params.map((r, i) => {
+                    const hi = /tlak|průtok/i.test(r.k);
+                    return (
+                      <tr key={r.k} className={hi ? "bg-orange/20" : i % 2 ? "" : "bg-surface"}>
+                        <th scope="row" className={`text-left py-2.5 px-5 w-1/2 align-top ${hi ? "font-extrabold text-ink border-l-4 border-orange" : "font-normal text-muted"}`}>{r.k}</th>
+                        <td className={`py-2.5 px-5 text-ink ${hi ? "font-extrabold text-base" : "font-bold"}`}>{r.v}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
