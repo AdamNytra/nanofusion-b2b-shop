@@ -5,7 +5,9 @@ import { keySpecs } from "@/components/KeySpecs";
 import { AddToCart } from "@/components/cart";
 import { Swatch } from "@/components/VariantPicker";
 import { SuitableFor } from "@/components/ProductTable";
+import Pic from "@/components/Pic";
 import { createClient, getViewer } from "@/lib/supabase/server";
+import { getPrices } from "@/lib/data";
 import { formatPrice, formatVat, PRODUCT_COLUMNS, stepLabel, stepNo, suitableFor, surfaceLabel, systemSteps, type Product } from "@/lib/catalog";
 
 function shortName(r: { name: string; group_name: string | null }) {
@@ -42,6 +44,15 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
     system = systemSteps(p.categories.slug).map((st) => ({ id: st.id, title: st.title, items: uniq.filter((r) => r.system_step === st.id) }))
       .filter((st) => st.items.length > 0 || st.id === p.system_step);
   }
+  // „Další příslušenství / Další v kategorii“: u produktů bez nátěrového systému
+  type RelItem = { id: string; code: string; name: string; group_code: string | null; group_name: string | null; image_url: string | null; unit: string; vat_rate: number };
+  let related: RelItem[] = [];
+  if (!p.system_step && p.categories) {
+    const { data: rel } = await supabase.from("products").select("id, code, name, group_code, group_name, image_url, unit, vat_rate")
+      .or(`category_id.eq.${p.category_id},extra_category_ids.cs.{${p.category_id}}`).eq("active", true).neq("code", p.code).order("name").limit(24);
+    const seen = new Set<string>([p.group_code ?? p.code]);
+    related = ((rel ?? []) as RelItem[]).filter((r) => { const k = r.group_code ?? r.code; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8);
+  }
   const colorChart = p.group_code && siblings.length > 1 ? `/vzornik/${p.group_code.toLowerCase()}.pdf` : null;
   const viewer = await getViewer();
   const showPrices = viewer.approved || viewer.isAdmin;
@@ -51,6 +62,7 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
     price = pr as number | null;
   }
 
+  const relPrices = showPrices && related.length ? await getPrices() : new Map<string, number | null>();
   const specs = keySpecs(p);
   const tiles = [
     ...specs.map((x) => ({ k: x.label, v: x.value, hi: true })),
@@ -283,6 +295,28 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
                 );
               })}
             </div>
+          </div>
+        </section>
+      )}
+      {related.length > 0 && (
+        <section className="mx-auto max-w-[1240px] px-6 pb-12">
+          <div className="flex items-end justify-between gap-3 flex-wrap mb-4">
+            <h2 className="h-display text-2xl"><span className="underline-orange">{p.categories?.slug === "prislusenstvi" ? "Další příslušenství" : `Další v kategorii ${p.categories?.name ?? ""}`}</span></h2>
+            <Link href={`/?kat=${p.categories?.slug}#katalog`} className="text-sm font-bold underline">Zobrazit vše →</Link>
+          </div>
+          <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+            {related.map((r) => (
+              <Link key={r.code} href={`/produkt/${encodeURIComponent(r.code)}`} className="bg-white rounded-[18px] p-3 flex flex-col gap-2 border border-transparent hover:border-ink">
+                <Pic src={r.image_url} kind={p.categories?.parent?.slug ?? p.categories?.slug ?? ""} alt="" className="w-full aspect-[4/3] rounded-xl object-contain!" />
+                <span className="text-sm font-extrabold leading-snug text-ink">{r.group_name ?? r.name}</span>
+                {showPrices && (
+                  <span className="mt-auto text-sm">
+                    <span className="font-extrabold text-ink tabular-nums">{formatPrice(relPrices.get(r.id)) ?? "Cena na dotaz"}</span>
+                    <span className="text-muted"> bez DPH</span>
+                  </span>
+                )}
+              </Link>
+            ))}
           </div>
         </section>
       )}
