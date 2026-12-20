@@ -6,7 +6,7 @@ import { AddToCart } from "@/components/cart";
 import { Swatch } from "@/components/VariantPicker";
 import { SuitableFor } from "@/components/ProductTable";
 import { createClient, getViewer } from "@/lib/supabase/server";
-import { formatPrice, PRODUCT_COLUMNS, suitableFor, surfaceLabel, type Product } from "@/lib/catalog";
+import { formatPrice, PRODUCT_COLUMNS, stepLabel, stepNo, suitableFor, surfaceLabel, systemSteps, type Product } from "@/lib/catalog";
 
 export default async function ProductPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
@@ -21,6 +21,22 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
       .eq("group_code", p.group_code).eq("active", true).order("variant_name");
     siblings = sib ?? [];
   }
+  // „Do systému patří“: ostatní kroky nátěrového systému ve stejné kategorii
+  type SysItem = { code: string; name: string; group_code: string | null; group_name: string | null; system_step: string | null; image_url: string | null };
+  let system: { id: string; title: string; items: SysItem[] }[] = [];
+  if (p.system_step && p.categories) {
+    const { data: rel } = await supabase.from("products").select("code, name, group_code, group_name, system_step, image_url")
+      .eq("category_id", p.category_id).eq("active", true).not("system_step", "is", null).order("name");
+    const seen = new Set<string>();
+    const uniq = ((rel ?? []) as SysItem[]).filter((r) => {
+      const key = r.group_code ?? r.code;
+      if (seen.has(key) || key === (p.group_code ?? p.code)) return false;
+      seen.add(key); return true;
+    });
+    system = systemSteps(p.categories.slug).map((st) => ({ id: st.id, title: st.title, items: uniq.filter((r) => r.system_step === st.id) }))
+      .filter((st) => st.items.length > 0 || st.id === p.system_step);
+  }
+  const colorChart = p.group_code && siblings.length > 1 ? `/vzornik/${p.group_code.toLowerCase()}.pdf` : null;
   const viewer = await getViewer();
   const showPrices = viewer.approved || viewer.isAdmin;
   let price: number | null = null;
@@ -130,6 +146,22 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
               ))}
             </div>
           )}
+          {(p.prep_text || p.application_text) && (
+            <div className="grid gap-3 sm:grid-cols-2 mt-2">
+              {p.prep_text && (
+                <div className="bg-white rounded-[22px] p-5 border-t-4 border-orange">
+                  <h2 className="h-display text-xl mb-2">Příprava podkladu</h2>
+                  <p className="text-[14px] leading-relaxed text-body">{p.prep_text}</p>
+                </div>
+              )}
+              {p.application_text && (
+                <div className={`bg-white rounded-[22px] p-5 border-t-4 border-ink ${p.prep_text ? "" : "sm:col-span-2"}`}>
+                  <h2 className="h-display text-xl mb-2">Aplikace</h2>
+                  <p className="text-[14px] leading-relaxed text-body">{p.application_text}</p>
+                </div>
+              )}
+            </div>
+          )}
           <div className="bg-ink text-white rounded-[22px] p-5 mt-2 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="h-display text-white! text-2xl">Poradíme s technologií</div>
@@ -157,7 +189,7 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
               </table>
             </div>
           )}
-          {(p.tds_url || p.sds_url) && (
+          {(p.tds_url || p.sds_url || colorChart) && (
             <div className="bg-white rounded-[22px] p-5 flex flex-col gap-3">
               <h2 className="h-display text-2xl">Ke stažení</h2>
               {p.tds_url && (
@@ -165,6 +197,15 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
                   <span className="w-10 h-10 rounded-lg bg-ink text-orange font-extrabold text-xs inline-flex items-center justify-center">PDF</span>
                   <span className="font-extrabold text-ink">Technický list</span>
                   <span className="ml-auto text-muted text-sm">česky</span>
+                </a>
+              )}
+              {colorChart && (
+                <a href={colorChart} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl border border-[#ECEAE5] px-4 py-3 hover:border-ink">
+                  <span className="w-10 h-10 rounded-lg overflow-hidden grid grid-cols-2 border border-[#ECEAE5]">
+                    {siblings.slice(0, 4).map((sb) => <span key={sb.code} style={{ background: sb.variant_color ?? "transparent" }} />)}
+                  </span>
+                  <span className="font-extrabold text-ink">Vzorník odstínů</span>
+                  <span className="ml-auto text-muted text-sm">{siblings.length} odstínů · PDF</span>
                 </a>
               )}
               <p className="text-sm text-muted">
@@ -178,6 +219,38 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
           )}
         </div>
       </div>
+      {system.length > 1 && (
+        <section className="mx-auto max-w-[1240px] px-6 pb-12">
+          <div className="bg-white rounded-[22px] p-5 md:p-6">
+            <div className="flex items-end justify-between gap-3 flex-wrap mb-4">
+              <h2 className="h-display text-2xl"><span className="underline-orange">Do systému patří</span></h2>
+              <Link href={`/?kat=${p.categories?.slug}#katalog`} className="text-sm font-bold underline">Celý postup v katalogu →</Link>
+            </div>
+            <div className="grid gap-4 sm:grid-flow-col sm:auto-cols-fr">
+              {system.map((st) => (
+                <div key={st.id} className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2 text-sm font-extrabold">
+                    <span className="h-display text-base w-7 h-7 rounded-full bg-orange text-ink inline-flex items-center justify-center">{stepNo(st.title)}</span>
+                    {stepLabel(st.title)}
+                  </div>
+                  {st.id === p.system_step && (
+                    <div className="rounded-xl border-2 border-ink px-3 py-2 text-sm font-extrabold bg-surface">Tento produkt</div>
+                  )}
+                  {st.items.map((r) => (
+                    <Link key={r.code} href={`/produkt/${encodeURIComponent(r.code)}`} className="flex items-center gap-3 rounded-xl border border-[#ECEAE5] px-3 py-2 hover:border-ink">
+                      {r.image_url && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={r.image_url} alt="" className="w-10 h-10 object-contain shrink-0" />
+                      )}
+                      <span className="text-sm font-bold leading-snug">{(r.group_name ?? r.name).replace(/,\s*\d+\s*l$/, "")}</span>
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

@@ -5,7 +5,7 @@ import QuickOrder from "@/components/QuickOrder";
 import Pic from "@/components/Pic";
 import { getCategories, getPrices, getProducts, getSiteSettings } from "@/lib/data";
 import { getViewer } from "@/lib/supabase/server";
-import { SURFACES, groupProducts, systemSteps, type CatalogItem } from "@/lib/catalog";
+import { SURFACES, groupProducts, stepLabel, stepNo, systemSteps, type CatalogItem } from "@/lib/catalog";
 
 type SP = Promise<{ [key: string]: string | string[] | undefined }>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -246,9 +246,9 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
               <nav aria-label="Postup nátěru" className="grid gap-3 sm:grid-flow-col sm:auto-cols-fr">
                 {sections.map((sec, i) => (
                   <a key={sec.id} href={`#krok-${sec.id}`} className="group relative bg-white rounded-[16px] px-4 py-3 flex items-center gap-3 border border-[#ECEAE5] hover:border-ink">
-                    <span className="h-display text-lg w-8 h-8 shrink-0 rounded-full bg-orange text-ink inline-flex items-center justify-center">{i + 1}</span>
+                    <span className="h-display text-lg w-8 h-8 shrink-0 rounded-full bg-orange text-ink inline-flex items-center justify-center">{stepNo(sec.title)}</span>
                     <span className="min-w-0">
-                      <span className="block text-[15px] font-extrabold leading-tight">{sec.title.replace(/^\d+\.\s*/, "")}</span>
+                      <span className="block text-[15px] font-extrabold leading-tight">{stepLabel(sec.title)}</span>
                       <span className="block text-xs text-muted mt-0.5">{sec.items.length} {sec.items.length === 1 ? "produkt" : sec.items.length < 5 ? "produkty" : "produktů"}</span>
                     </span>
                     {i < sections.length - 1 && (
@@ -257,11 +257,11 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
                   </a>
                 ))}
               </nav>
-              {sections.map((sec, i) => (
+              {sections.map((sec) => (
                 <section key={sec.id} id={`krok-${sec.id}`} className="scroll-mt-24">
                   <div className="bg-white rounded-t-[22px] border-b border-[#ECEAE5] px-5 py-3.5 flex items-center gap-3 flex-wrap">
-                    <span className="h-display text-lg w-8 h-8 shrink-0 rounded-full bg-orange text-ink inline-flex items-center justify-center">{i + 1}</span>
-                    <h3 className="h-display text-xl md:text-[22px] flex-1 min-w-[200px]">{sec.title.replace(/^\d+\.\s*/, "")}</h3>
+                    <span className="h-display text-lg w-8 h-8 shrink-0 rounded-full bg-orange text-ink inline-flex items-center justify-center">{stepNo(sec.title)}</span>
+                    <h3 className="h-display text-xl md:text-[22px] flex-1 min-w-[200px]">{stepLabel(sec.title)}</h3>
                     {sec.note && <p className="text-[13px] text-muted">{sec.note}</p>}
                   </div>
                   {renderList(sec.items, true)}

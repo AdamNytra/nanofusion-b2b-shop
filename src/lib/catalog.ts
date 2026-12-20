@@ -28,7 +28,9 @@ export type Product = {
   variant_name: string | null;
   variant_color: string | null;
   weight_kg: number | null;
-  system_step: "podklad" | "barva" | "prisada" | null;
+  system_step: "cisteni" | "podklad" | "barva" | "prisada" | null;
+  prep_text: string | null;
+  application_text: string | null;
 };
 
 /** Položka katalogu: samostatný produkt, nebo skupina odstínů (varianty se stejným group_code). */
@@ -51,10 +53,15 @@ export function groupProducts(products: Product[]): CatalogItem[] {
 /** Text parametru „Vhodné na“ (na jaké krytiny / povrchy je produkt). */
 export const suitableFor = (p: Pick<Product, "params">) => p.params?.find((x) => /^vhodn/i.test(x.k))?.v ?? null;
 
+/** Číslo kroku z názvu („2. Barvy“ → 2). */
+export const stepNo = (title: string) => title.match(/^(\d+)\./)?.[1] ?? "";
+export const stepLabel = (title: string) => title.replace(/^\d+\.\s*/, "");
+
 /** Kroky nátěrového systému pro členění podkategorie. Plechové střechy mají jiný název prvního kroku. */
 export function systemSteps(catSlug: string) {
   const metal = /plech/.test(catSlug);
   return [
+    { id: "cisteni", title: "0. Čištění střechy", note: "Před nátěrem musí být krytina čistá, bez mechu a řas, a suchá." },
     { id: "podklad", title: metal ? "1. Příprava podkladu a antikorozní základ" : "1. Penetrace a základní nátěry",
       note: metal ? "Odrezovač na zkorodovaná místa, pak antikorozní základ na kov." : "Na savé nebo problematické krytiny před vrchní barvou." },
     { id: "barva", title: "2. Barvy (vrchní nátěr)", note: "U každé barvy je uvedeno, na jaké krytiny se hodí." },
@@ -63,7 +70,7 @@ export function systemSteps(catSlug: string) {
 }
 
 export const PRODUCT_COLUMNS =
-  "id, code, name, description, category_id, surfaces, unit, pack_size, vat_rate, lead_time, image_url, sds_url, tds_url, params, group_code, group_name, variant_name, variant_color, weight_kg, system_step";
+  "id, code, name, description, category_id, surfaces, unit, pack_size, vat_rate, lead_time, image_url, sds_url, tds_url, params, group_code, group_name, variant_name, variant_color, weight_kg, system_step, prep_text, application_text";
 
 const czk = new Intl.NumberFormat("cs-CZ", { style: "currency", currency: "CZK", maximumFractionDigits: 2 });
 export const formatPrice = (v: number | null | undefined) => (v == null ? null : czk.format(Number(v)));
