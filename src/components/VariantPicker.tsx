@@ -20,14 +20,17 @@ export function VariantRowControls({ options, showPrices }: { options: VariantOp
   return (
     <>
       <td className="py-3 px-3">
-        <div className="flex items-center gap-2">
-          <Swatch color={v.color} size={22} />
-          <label className="sr-only" htmlFor={`v-${options[0].code}`}>Odstín</label>
-          <select id={`v-${options[0].code}`} value={code} onChange={(e) => setCode(e.target.value)} className="input h-10 min-h-10 py-0 text-sm max-w-[200px]">
-            {options.map((o) => <option key={o.code} value={o.code}>{o.label}</option>)}
-          </select>
+        <div className="flex items-center gap-3">
+          <span aria-hidden="true" className="flex-none w-[60px] h-[60px] rounded-xl border border-black/15 shadow-[inset_0_0_0_3px_rgba(255,255,255,0.6)]"
+            style={{ background: v.color ?? "transparent" }} title={v.label} />
+          <div className="min-w-0">
+            <label className="sr-only" htmlFor={`v-${options[0].code}`}>Odstín</label>
+            <select id={`v-${options[0].code}`} value={code} onChange={(e) => setCode(e.target.value)} className="input h-10 min-h-10 py-0 text-sm max-w-[170px]">
+              {options.map((o) => <option key={o.code} value={o.code}>{o.label}</option>)}
+            </select>
+            <div className="text-xs text-muted mt-1">Kód {v.code}</div>
+          </div>
         </div>
-        <div className="text-xs text-muted mt-1">Kód {v.code}</div>
       </td>
       <td className="py-3 px-3 text-right whitespace-nowrap">
         {showPrices ? (

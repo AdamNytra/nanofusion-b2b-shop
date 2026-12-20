@@ -23,7 +23,7 @@ export default function ProductTable({ items, catName, catSlug, prices, showPric
           <tr className="text-left text-xs font-extrabold uppercase tracking-wide text-muted border-b border-[#ECEAE5]">
             <th scope="col" className="py-3 pl-4 pr-3 w-[166px]"><span className="sr-only">Obrázek</span></th>
             <th scope="col" className="py-3 px-3">Produkt</th>
-            {anyGrouped && <th scope="col" className="py-3 px-3 w-56">Odstín</th>}
+            {anyGrouped && <th scope="col" className="py-3 px-3 w-64">Odstín</th>}
             <th scope="col" className="py-3 px-3 w-32 text-right">Cena bez DPH</th>
             <th scope="col" className="py-3 pl-3 pr-4 w-48"><span className="sr-only">Objednat</span></th>
           </tr>
