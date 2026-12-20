@@ -47,6 +47,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
     return `${s ? `/?${s}` : "/"}#katalog`;
   };
   const showPrices = viewer.approved || viewer.isAdmin;
+  const landing = Boolean(current && childrenOf(current.id).length > 0 && !showAll && !q && !pouziti);
 
   return (
     <>
@@ -181,7 +182,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
               {parent && <div className="text-sm font-bold text-muted">{parent.name}</div>}
               <h2 className="h-display text-[34px]">{current?.name ?? "Celý katalog"}</h2>
             </div>
-            <div className="flex items-center gap-3">
+            <div className={`flex items-center gap-3 ${landing ? "hidden" : ""}`}>
               <span className="text-sm text-muted">{items.length} produktů</span>
               <div className="inline-flex rounded-full bg-white p-1" role="group" aria-label="Zobrazení">
                 {[{ on: !tiles, label: "Tabulka", t: false }, { on: tiles, label: "Dlaždice", t: true }].map((o) => (
@@ -203,7 +204,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
               ))}
             </div>
           )}
-          {current && childrenOf(current.id).length > 0 && !showAll && !q && !pouziti ? (
+          {current && landing ? (
             <>
               <div className="grid gap-4 sm:grid-cols-2">
                 {childrenOf(current.id).map((s) => (
