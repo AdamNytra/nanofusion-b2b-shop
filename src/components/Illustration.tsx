@@ -217,6 +217,7 @@ const MAP: Record<string, () => React.ReactNode> = {
   "impregnace-fasady": Facade,
   "impregnace-dlazby": Paving,
   "impregnace-cistice": () => <Canister />,
+  "impregnace-antigraffiti": Facade,
   "barvy-na-strechy": Paint,
   "barvy-taskove": TileRoof,
   "barvy-plechove": MetalRoof,
