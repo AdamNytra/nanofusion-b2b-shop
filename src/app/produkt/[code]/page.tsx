@@ -8,6 +8,12 @@ import { SuitableFor } from "@/components/ProductTable";
 import { createClient, getViewer } from "@/lib/supabase/server";
 import { formatPrice, PRODUCT_COLUMNS, stepLabel, stepNo, suitableFor, surfaceLabel, systemSteps, type Product } from "@/lib/catalog";
 
+function shortName(r: { name: string; group_name: string | null }) {
+  const full = (r.group_name ?? r.name).replace(/^Impaguard\s+/i, "").replace(/,\s*\d+\s*l$/, "");
+  const i = full.indexOf(",");
+  return i > 0 ? { title: full.slice(0, i), sub: full.slice(i + 1).trim() } : { title: full, sub: "" };
+}
+
 export default async function ProductPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const supabase = await createClient();
@@ -226,27 +232,55 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
               <h2 className="h-display text-2xl"><span className="underline-orange">Do systému patří</span></h2>
               <Link href={`/?kat=${p.categories?.slug}#katalog`} className="text-sm font-bold underline">Celý postup v katalogu →</Link>
             </div>
-            <div className="grid gap-4 sm:grid-flow-col sm:auto-cols-fr">
-              {system.map((st) => (
-                <div key={st.id} className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2 text-sm font-extrabold">
-                    <span className="h-display text-base w-7 h-7 rounded-full bg-orange text-ink inline-flex items-center justify-center">{stepNo(st.title)}</span>
-                    {stepLabel(st.title)}
+            <div className="grid gap-3 sm:grid-flow-col sm:auto-cols-fr">
+              {system.map((st) => {
+                const mine = st.id === p.system_step;
+                const shown = mine ? [] : st.items.slice(0, 3);
+                const more = mine ? 0 : st.items.length - shown.length;
+                return (
+                  <div key={st.id} className={`rounded-2xl p-3 flex flex-col gap-2 ${mine ? "bg-ink text-white" : "bg-surface"}`}>
+                    <div className="flex items-center gap-2 text-sm font-extrabold">
+                      <span className="h-display text-base w-7 h-7 rounded-full bg-orange text-ink inline-flex items-center justify-center shrink-0">{stepNo(st.title)}</span>
+                      {stepLabel(st.title)}
+                    </div>
+                    {mine ? (
+                      <>
+                        <div className="rounded-xl bg-white text-ink px-3 py-2 text-sm font-extrabold">Tento produkt</div>
+                        {st.items.length > 0 && (
+                          <div className="text-xs text-ondark-muted leading-relaxed">
+                            Místo něj lze: {st.items.map((r, i) => (
+                              <span key={r.code}>{i > 0 && <span className="text-orange"> · </span>}
+                                <Link href={`/produkt/${encodeURIComponent(r.code)}`} className="underline font-bold text-white hover:text-orange">{shortName(r).title}</Link>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {shown.map((r) => {
+                          const n = shortName(r);
+                          return (
+                            <Link key={r.code} href={`/produkt/${encodeURIComponent(r.code)}`} className="flex items-center gap-2.5 rounded-xl bg-white px-2.5 py-2 border border-transparent hover:border-ink">
+                              {r.image_url ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={r.image_url} alt="" className="w-9 h-9 object-contain shrink-0" />
+                              ) : <span aria-hidden="true" className="w-2 h-2 rounded-full bg-orange shrink-0 mx-1" />}
+                              <span className="min-w-0">
+                                <span className="block text-sm font-extrabold leading-tight truncate">{n.title}</span>
+                                {n.sub && <span className="block text-xs text-muted leading-tight truncate">{n.sub}</span>}
+                              </span>
+                            </Link>
+                          );
+                        })}
+                        {more > 0 && (
+                          <Link href={`/?kat=${p.categories?.slug}#krok-${st.id}`} className="text-xs font-bold underline px-1">+ {more} další v katalogu</Link>
+                        )}
+                      </>
+                    )}
                   </div>
-                  {st.id === p.system_step && (
-                    <div className="rounded-xl border-2 border-ink px-3 py-2 text-sm font-extrabold bg-surface">Tento produkt</div>
-                  )}
-                  {st.items.map((r) => (
-                    <Link key={r.code} href={`/produkt/${encodeURIComponent(r.code)}`} className="flex items-center gap-3 rounded-xl border border-[#ECEAE5] px-3 py-2 hover:border-ink">
-                      {r.image_url && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={r.image_url} alt="" className="w-10 h-10 object-contain shrink-0" />
-                      )}
-                      <span className="text-sm font-bold leading-snug">{(r.group_name ?? r.name).replace(/,\s*\d+\s*l$/, "")}</span>
-                    </Link>
-                  ))}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
