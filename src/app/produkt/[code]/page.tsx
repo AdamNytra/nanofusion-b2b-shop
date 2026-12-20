@@ -46,11 +46,11 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
             {p.categories && <> / <Link href={`/?kat=${p.categories.slug}`} className="hover:text-white underline">{p.categories.name}</Link></>}
           </nav>
           <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr] items-stretch">
-            <div className="relative bg-white rounded-[26px] p-6 flex items-center justify-center">
+            <div className="relative bg-white rounded-[26px] p-6 flex items-center justify-center lg:min-h-[420px]">
               <span aria-hidden="true" className="absolute top-5 left-5 w-3 h-3 rounded-full bg-orange" />
               {p.image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.image_url} alt={p.name} className="w-full aspect-[4/3] lg:aspect-auto lg:h-full lg:max-h-[560px] object-contain" />
+                <img src={p.image_url} alt={p.name} className="w-full aspect-[4/3] object-contain lg:absolute lg:inset-6 lg:w-[calc(100%-3rem)] lg:h-[calc(100%-3rem)] lg:aspect-auto" />
               ) : (
                 <Illustration kind={p.categories?.parent?.slug ?? p.categories?.slug ?? ""} className="w-full aspect-[4/3] rounded-[18px]" label="Ilustrační obrázek" />
               )}
