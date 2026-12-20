@@ -8,6 +8,8 @@ export function keySpecs(p: Pick<Product, "params">): { label: string; value: st
   if (tlak) out.push({ label: "Tlak", value: tlak.replace(/^\s*\d+\s*[–-]\s*/, "max. ") });
   const prutok = get(/průtok/i);
   if (prutok) out.push({ label: "Průtok", value: prutok });
+  const palivo = get(/^palivo/i);
+  if (palivo) out.push({ label: "Palivo", value: palivo });
   return out;
 }
 

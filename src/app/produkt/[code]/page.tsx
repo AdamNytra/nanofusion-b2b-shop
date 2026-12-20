@@ -31,7 +31,7 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
   const specs = keySpecs(p);
   const tiles = [
     ...specs.map((x) => ({ k: x.label, v: x.value, hi: true })),
-    ...(p.params ?? []).filter((r) => !/tlak|průtok/i.test(r.k) && r.v.length <= 22).map((r) => ({ k: r.k, v: r.v.replace(/,\s*[\d,]+\s*HP$/, ""), hi: false })),
+    ...(p.params ?? []).filter((r) => !/tlak|průtok|^palivo/i.test(r.k) && r.v.length <= 22).map((r) => ({ k: r.k, v: r.v.replace(/,\s*[\d,]+\s*HP$/, ""), hi: false })),
   ].slice(0, 4);
   const paras = (p.description ?? "").split(/\n\s*\n/).filter(Boolean);
   const catLabel = p.categories?.parent ? `${p.categories.parent.name} · ${p.categories.name}` : p.categories?.name;
