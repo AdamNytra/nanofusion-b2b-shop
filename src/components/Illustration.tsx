@@ -176,6 +176,37 @@ function Hero() {
   );
 }
 
+function TileRoof() {
+  return (
+    <g>
+      <rect x="0" y="0" width="400" height="200" fill={TILE} />
+      {Array.from({ length: 7 }).map((_, r) =>
+        Array.from({ length: 12 }).map((__, c) => (
+          <path key={`${r}-${c}`} d={`M${c * 36 - (r % 2) * 18} ${r * 30 + 10} q18 26 36 0`} fill="none" stroke={INK} strokeWidth="3" opacity="0.45" />
+        )),
+      )}
+      <path d="M0 0 L400 0 L400 40 L0 40 Z" fill={INK} opacity="0.18" />
+      <circle cx="350" cy="40" r="16" fill={OR} />
+    </g>
+  );
+}
+
+function MetalRoof() {
+  return (
+    <g>
+      <rect x="0" y="0" width="400" height="200" fill="#4B5257" />
+      {Array.from({ length: 11 }).map((_, i) => (
+        <g key={i}>
+          <rect x={i * 40 + 14} y="0" width="6" height="200" fill="#6E777D" />
+          <rect x={i * 40 + 20} y="0" width="2" height="200" fill={INK} opacity="0.5" />
+        </g>
+      ))}
+      <path d="M0 150 L400 120 L400 200 L0 200 Z" fill={INK} opacity="0.12" />
+      <circle cx="350" cy="40" r="16" fill={OR} />
+    </g>
+  );
+}
+
 const MAP: Record<string, () => React.ReactNode> = {
   "vysokotlake-cistice": Washer,
   cerpadla: Pump,
@@ -183,8 +214,8 @@ const MAP: Record<string, () => React.ReactNode> = {
   "cistici-chemie": () => <Canister />,
   impregnace: Drop,
   "barvy-na-strechy": Paint,
-  "barvy-taskove": Paint,
-  "barvy-plechove": Paint,
+  "barvy-taskove": TileRoof,
+  "barvy-plechove": MetalRoof,
   prislusenstvi: Accessories,
   strechy: Roof,
   fasady: Facade,

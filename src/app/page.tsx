@@ -16,6 +16,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
   const pouziti = one(sp.pouziti);
   const q = one(sp.q);
   const tiles = one(sp.zobrazeni) === "dlazdice";
+  const showAll = one(sp.vse) === "1";
 
   const [categories, viewer, site] = await Promise.all([getCategories(), getViewer(), getSiteSettings()]);
   const current = categories.find((c) => c.slug === kat);
@@ -193,7 +194,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
             </div>
           </div>
           {current?.description && <p className="text-[15px] text-muted max-w-[820px] -mt-2">{current.description}</p>}
-          {current && childrenOf(current.id).length > 0 && (
+          {current && childrenOf(current.id).length > 0 && (showAll || Boolean(q) || Boolean(pouziti)) && (
             <div className="flex flex-wrap gap-2">
               {childrenOf(current.id).map((s) => (
                 <Link key={s.slug} href={href({ kat: s.slug })} className="h-10 px-4 rounded-full bg-white text-ink text-sm font-bold border border-[#C9CACC] inline-flex items-center hover:border-ink">
@@ -202,7 +203,25 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
               ))}
             </div>
           )}
-          {items.length === 0 ? (
+          {current && childrenOf(current.id).length > 0 && !showAll && !q && !pouziti ? (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {childrenOf(current.id).map((s) => (
+                  <Link key={s.slug} href={href({ kat: s.slug })} className="group bg-card rounded-[22px] overflow-hidden flex flex-col">
+                    <Pic src={s.image_url} kind={s.slug} alt={s.name} className="w-full aspect-[16/9] group-hover:opacity-90" />
+                    <div className="p-5 flex flex-col gap-2 flex-1">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="h-display text-3xl">{s.name}</span>
+                        <span aria-hidden="true" className="w-10 h-10 rounded-full bg-ink text-white inline-flex items-center justify-center group-hover:bg-orange group-hover:text-ink">→</span>
+                      </div>
+                      {s.description && <p className="text-sm text-muted leading-relaxed">{s.description}</p>}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+              <Link href={`/?kat=${current.slug}&vse=1#katalog`} className="text-sm font-bold underline self-start">Zobrazit všech {items.length} produktů najednou</Link>
+            </>
+          ) : items.length === 0 ? (
             <p className="bg-card rounded-2xl p-6 text-muted">Zatím tu nic není. Zkuste jinou kategorii nebo nám zavolejte.</p>
           ) : !tiles ? (
             <ProductTable items={items} catName={catName} catSlug={catSlug} prices={prices} showPrices={showPrices} />
