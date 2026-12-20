@@ -209,6 +209,7 @@ function MetalRoof() {
 
 const MAP: Record<string, () => React.ReactNode> = {
   "vysokotlake-cistice": Washer,
+  "vt-cistice": Washer,
   cerpadla: Pump,
   "nanaseni-chemie": Sprayer,
   "cistici-chemie": () => <Canister />,
