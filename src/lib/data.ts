@@ -10,14 +10,21 @@ export async function getCategories(): Promise<Category[]> {
 export async function getProducts(opts: { categoryIds?: string[]; surface?: string; q?: string } = {}): Promise<Product[]> {
   const supabase = await createClient();
   let query = supabase.from("products").select(PRODUCT_COLUMNS).eq("active", true).order("name");
-  if (opts.categoryIds?.length) query = query.in("category_id", opts.categoryIds);
-  if (opts.surface) query = query.contains("surfaces", [opts.surface]);
-  if (opts.q) {
-    const q = opts.q.replace(/[%,()]/g, " ").trim();
-    if (q) query = query.or(`name.ilike.%${q}%,code.ilike.%${q}%,description.ilike.%${q}%`);
+  if (opts.categoryIds?.length) {
+    const ids = opts.categoryIds.join(",");
+    query = query.or(`category_id.in.(${ids}),extra_category_ids.ov.{${ids}}`);
   }
+  if (opts.surface) query = query.contains("surfaces", [opts.surface]);
+  const q = (opts.q ?? "").replace(/[%,()]/g, " ").trim();
+  // dvě .or() podmínky nejdou spojit v jednom dotazu → při kategorii hledáme až v paměti
+  if (q && !opts.categoryIds?.length) query = query.or(`name.ilike.%${q}%,code.ilike.%${q}%,description.ilike.%${q}%`);
   const { data } = await query;
-  return (data ?? []) as Product[];
+  let rows = (data ?? []) as Product[];
+  if (q && opts.categoryIds?.length) {
+    const n = q.toLowerCase();
+    rows = rows.filter((p) => [p.name, p.code, p.description ?? ""].some((t) => t.toLowerCase().includes(n)));
+  }
+  return rows;
 }
 
 // Ceny pro přihlášenou schválenou firmu; jinak prázdná mapa
