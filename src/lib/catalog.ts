@@ -59,6 +59,13 @@ export const stepLabel = (title: string) => title.replace(/^\d+\.\s*/, "");
 
 /** Kroky nátěrového systému pro členění podkategorie. Plechové střechy mají jiný název prvního kroku. */
 export function systemSteps(catSlug: string) {
+  if (/graffiti/.test(catSlug)) {
+    return [
+      { id: "cisteni", title: "1. Odstranění graffiti", note: "Stará graffiti a tagy pryč, povrch čistý a suchý. IG 123 i z ploch chráněných ochranou IG." },
+      { id: "podklad", title: "2. Primer", note: "Na citlivé, barvené a silikátové povrchy před ochranou." },
+      { id: "barva", title: "3. Ochrana proti graffiti", note: "Semipermanentní (5+ odstranění), permanentní (20+) a termo ochrany." },
+    ] as const;
+  }
   const metal = /plech/.test(catSlug);
   return [
     { id: "cisteni", title: "0. Čištění střechy", note: "Před nátěrem musí být krytina čistá, bez mechu a řas, a suchá." },
