@@ -52,10 +52,12 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
     ? [...systemSteps(current.slug).map((st) => ({ ...st, items: items.filter((it) => it.first.system_step === st.id) })),
        { id: "ostatni", title: "Ostatní", note: "", items: items.filter((it) => !it.first.system_step) }].filter((s) => s.items.length > 0)
     : null;
-  const renderList = (list: CatalogItem[]) => !tiles ? (
-    <ProductTable items={list} catName={catName} catSlug={catSlug} prices={prices} showPrices={showPrices} />
+  const shadeColumn = items.some((it) => it.variants.length > 1 || Boolean(it.first.group_code));
+  const renderList = (list: CatalogItem[], inSection = false) => !tiles ? (
+    <ProductTable items={list} catName={catName} catSlug={catSlug} prices={prices} showPrices={showPrices}
+      {...(inSection ? { shadeColumn, attached: true, hideCategory: true } : {})} />
   ) : (
-    <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
+    <div className={`grid gap-4 grid-cols-[repeat(auto-fill,minmax(240px,1fr))] ${inSection ? "bg-card rounded-b-[22px] p-4" : ""}`}>
       {list.map((it) => (
         <ProductCard key={it.key} p={it.first} title={it.name} variants={it.variants.length > 1 ? it.variants : undefined}
           categoryName={catName.get(it.first.category_id) ?? ""} categorySlug={catSlug.get(it.first.category_id) ?? ""} price={prices.get(it.first.id)} showPrices={showPrices} />
@@ -241,13 +243,32 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
             <p className="bg-card rounded-2xl p-6 text-muted">Zatím tu nic není. Zkuste jinou kategorii nebo nám zavolejte.</p>
           ) : sections ? (
             <div className="flex flex-col gap-8">
-              {sections.map((sec) => (
-                <section key={sec.id} className="flex flex-col gap-3">
-                  <div className="flex items-end justify-between gap-4 flex-wrap border-b-2 border-ink pb-2">
-                    <h3 className="h-display text-2xl md:text-[28px]"><span className="underline-orange">{sec.title}</span></h3>
-                    {sec.note && <p className="text-sm text-muted">{sec.note}</p>}
+              <nav aria-label="Postup nátěru" className="grid gap-3 sm:grid-flow-col sm:auto-cols-fr">
+                {sections.map((sec, i) => (
+                  <a key={sec.id} href={`#krok-${sec.id}`} className="group relative bg-white rounded-[18px] p-4 flex items-center gap-3 border border-[#ECEAE5] hover:border-ink">
+                    <span className="h-display text-2xl w-11 h-11 shrink-0 rounded-full bg-orange text-ink inline-flex items-center justify-center">{i + 1}</span>
+                    <span className="min-w-0">
+                      <span className="block text-[15px] font-extrabold leading-tight">{sec.title.replace(/^\d+\.\s*/, "")}</span>
+                      <span className="block text-xs text-muted mt-0.5">{sec.items.length} {sec.items.length === 1 ? "produkt" : sec.items.length < 5 ? "produkty" : "produktů"}</span>
+                    </span>
+                    {i < sections.length - 1 && (
+                      <span aria-hidden="true" className="hidden sm:inline-flex absolute -right-[14px] top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-ink text-orange text-xs items-center justify-center">→</span>
+                    )}
+                  </a>
+                ))}
+              </nav>
+              {sections.map((sec, i) => (
+                <section key={sec.id} id={`krok-${sec.id}`} className="scroll-mt-24 rounded-[22px] shadow-[0_1px_0_#ECEAE5]">
+                  <div className="bg-ink text-white rounded-t-[22px] px-5 py-4 flex items-center gap-4 flex-wrap relative overflow-hidden">
+                    <span aria-hidden="true" className="absolute left-0 top-0 bottom-0 w-1.5 bg-orange" />
+                    <span className="h-display text-[34px] w-14 h-14 shrink-0 rounded-full bg-orange text-ink inline-flex items-center justify-center">{i + 1}</span>
+                    <div className="flex-1 min-w-[220px]">
+                      <span className="block text-[11px] font-extrabold uppercase tracking-[0.14em] text-orange">Krok {i + 1} z {sections.length}</span>
+                      <h3 className="h-display text-white! text-2xl md:text-[30px] leading-none mt-1">{sec.title.replace(/^\d+\.\s*/, "")}</h3>
+                    </div>
+                    {sec.note && <p className="text-sm text-white/70 max-w-[360px]">{sec.note}</p>}
                   </div>
-                  {renderList(sec.items)}
+                  {renderList(sec.items, true)}
                 </section>
               ))}
             </div>

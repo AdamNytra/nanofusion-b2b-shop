@@ -5,13 +5,19 @@ import Pic from "@/components/Pic";
 import { Swatch, VariantRowControls } from "@/components/VariantPicker";
 import { formatPrice, suitableFor, surfaceLabel, type CatalogItem } from "@/lib/catalog";
 
-export default function ProductTable({ items, catName, catSlug, prices, showPrices }: {
+export default function ProductTable({ items, catName, catSlug, prices, showPrices, shadeColumn, attached, hideCategory }: {
   items: CatalogItem[]; catName: Map<string, string>; catSlug: Map<string, string>;
   prices: Map<string, number | null>; showPrices: boolean;
+  /** Vynutí sloupec Odstín (sjednocení šířek sloupců mezi sekcemi). */
+  shadeColumn?: boolean;
+  /** Tabulka navazuje na hlavičku sekce (bez horního zaoblení). */
+  attached?: boolean;
+  /** Skryje řádek kategorie/použití (v sekcích podkategorie je zbytečný). */
+  hideCategory?: boolean;
 }) {
-  const anyGrouped = items.some((it) => it.variants.length > 1 || Boolean(it.first.group_code));
+  const anyGrouped = shadeColumn ?? items.some((it) => it.variants.length > 1 || Boolean(it.first.group_code));
   return (
-    <div className="bg-white rounded-[22px] overflow-x-auto">
+    <div className={`bg-white overflow-x-auto ${attached ? "rounded-b-[22px]" : "rounded-[22px]"}`}>
       <table className="w-full text-sm border-collapse min-w-[820px]">
         <thead>
           <tr className="text-left text-xs font-extrabold uppercase tracking-wide text-muted border-b border-[#ECEAE5]">
@@ -51,10 +57,8 @@ export default function ProductTable({ items, catName, catSlug, prices, showPric
                       </span>
                     )}
                   </div>
-                  {suitableFor(p) && (
-                    <div className="text-[13px] mt-1.5 leading-snug"><span className="font-extrabold text-ink">Vhodné na:</span> <span className="text-ink/80">{suitableFor(p)}</span></div>
-                  )}
-                  <div className="text-xs text-muted mt-0.5">{catName.get(p.category_id)}{p.surfaces.length > 0 && ` · ${p.surfaces.map(surfaceLabel).join(", ")}`}</div>
+                  <SuitableFor text={suitableFor(p)} />
+                  {!hideCategory && <div className="text-xs text-muted mt-1">{catName.get(p.category_id)}{p.surfaces.length > 0 && ` · ${p.surfaces.map(surfaceLabel).join(", ")}`}</div>}
                 </td>
                 {grouped ? (
                   <VariantRowControls showPrices={showPrices} options={it.variants.map((v) => ({
@@ -84,6 +88,20 @@ export default function ProductTable({ items, catName, catSlug, prices, showPric
           })}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/** „Vhodné na“ jako štítky krytin. */
+export function SuitableFor({ text, dark }: { text: string | null; dark?: boolean }) {
+  if (!text) return null;
+  const parts = text.split(/,\s*(?![^()]*\))/).map((t) => t.trim()).filter(Boolean);
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+      <span className={`text-[11px] font-extrabold uppercase tracking-wide mr-0.5 ${dark ? "text-orange" : "text-ink"}`}>Vhodné na</span>
+      {parts.map((t) => (
+        <span key={t} className={`text-[12px] font-semibold leading-none px-2.5 py-1.5 rounded-full ${dark ? "bg-white/10 text-white" : "bg-orange/15 text-ink border border-orange/40"}`}>{t}</span>
+      ))}
     </div>
   );
 }
