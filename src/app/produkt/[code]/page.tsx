@@ -60,7 +60,7 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
                 {catLabel && <span className="text-orange uppercase">{catLabel}</span>}
                 <span className="text-ondark-muted">Kód {p.code}</span>
               </div>
-              <h1 className="h-display text-white! text-4xl md:text-5xl">
+              <h1 className="h-display text-white! text-3xl md:text-[38px]">
                 {(p.group_name ?? p.name).split(/(\S*\d\S*)/).map((part, i) =>
                   i % 2 ? <span key={i} className="whitespace-nowrap">{part.replace(/-/g, "\u2011")}</span> : part)}
               </h1>
