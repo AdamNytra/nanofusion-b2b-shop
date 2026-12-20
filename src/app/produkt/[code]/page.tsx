@@ -47,9 +47,16 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
   // „Další příslušenství / Další v kategorii“: u produktů bez nátěrového systému
   type RelItem = { id: string; code: string; name: string; group_code: string | null; group_name: string | null; image_url: string | null; unit: string; vat_rate: number };
   let related: RelItem[] = [];
+  // u myček ukazujeme příslušenství k nim
+  const accessoryMode = p.categories?.slug === "vt-cistice";
+  let relCat = { id: p.category_id, slug: p.categories?.slug ?? "" };
+  if (accessoryMode) {
+    const { data: acc } = await supabase.from("categories").select("id, slug").eq("slug", "prislusenstvi").maybeSingle();
+    if (acc) relCat = acc;
+  }
   if (!p.system_step && p.categories) {
     const { data: rel } = await supabase.from("products").select("id, code, name, group_code, group_name, image_url, unit, vat_rate")
-      .or(`category_id.eq.${p.category_id},extra_category_ids.cs.{${p.category_id}}`).eq("active", true).neq("code", p.code).order("name").limit(24);
+      .or(`category_id.eq.${relCat.id},extra_category_ids.cs.{${relCat.id}}`).eq("active", true).neq("code", p.code).order("name").limit(24);
     const seen = new Set<string>([p.group_code ?? p.code]);
     related = ((rel ?? []) as RelItem[]).filter((r) => { const k = r.group_code ?? r.code; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8);
   }
@@ -301,8 +308,8 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
       {related.length > 0 && (
         <section className="mx-auto max-w-[1240px] px-6 pb-12">
           <div className="flex items-end justify-between gap-3 flex-wrap mb-4">
-            <h2 className="h-display text-2xl"><span className="underline-orange">{p.categories?.slug === "prislusenstvi" ? "Další příslušenství" : `Další v kategorii ${p.categories?.name ?? ""}`}</span></h2>
-            <Link href={`/?kat=${p.categories?.slug}#katalog`} className="text-sm font-bold underline">Zobrazit vše →</Link>
+            <h2 className="h-display text-2xl"><span className="underline-orange">{accessoryMode ? "Příslušenství k vysokotlakým čističům" : p.categories?.slug === "prislusenstvi" ? "Další příslušenství" : `Další v kategorii ${p.categories?.name ?? ""}`}</span></h2>
+            <Link href={`/?kat=${relCat.slug}#katalog`} className="text-sm font-bold underline">Zobrazit vše →</Link>
           </div>
           <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
             {related.map((r) => (
